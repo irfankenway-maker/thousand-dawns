@@ -15,7 +15,6 @@
 </head>
 <body>
 <canvas id="gl" aria-label="A Thousand Dawns game view"></canvas>
-<div id="bars" aria-hidden="true"><i></i><i></i></div>
 
 <div id="play" hidden>
   <div id="feel"></div>
@@ -27,6 +26,7 @@
   <div id="spirit" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" pathLength="100"/><circle cx="50" cy="50" r="45" pathLength="100" id="spA"/></svg></div>
   <div id="purse"><span id="stage"></span><span id="mon" class="mon">0</span><span id="res" class="res">0</span></div>
   <button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button>
+  <div id="dread" aria-hidden="true"><i></i><i></i><i></i></div>
   <div id="boss" hidden><b id="bossN"></b><span id="bossT"></span><div class="bar"><i id="bossL"></i><i id="bossH"></i></div><div class="pb"><i id="bossP"></i></div></div>
   <div id="over" aria-hidden="true"></div>
   <div id="strike" aria-hidden="true"><span>Strike</span></div>
@@ -35,12 +35,13 @@
   <div id="coach" role="status"></div>
   <div id="wheel" aria-hidden="true"></div>
   <div id="tools" aria-hidden="true"></div>
-  <button class="ctl" id="cLight" data-n="Attack" aria-label="Attack. Hold for a heavy attack"><b data-i="sword"></b></button>
+  <button class="ctl" id="cLight" data-n="Attack" aria-label="Attack"><b data-i="sword"></b></button>
+  <button class="ctl" id="cHeavy" data-n="Heavy" aria-label="Heavy attack. Breaks a guard"><b data-i="mace"></b></button>
   <button class="ctl" id="cGuard" data-n="Guard" aria-label="Guard and parry"><b data-i="guard"></b></button>
   <button class="ctl" id="cDodge" data-n="Dodge" aria-label="Dodge"><b data-i="dodge"></b></button>
   <button class="ctl sm" id="cThrow" data-n="Shoot" aria-label="Bow and kunai"><b data-i="arrow"></b><em></em></button>
   <button class="ctl sm" id="cHeal" data-n="Drink" aria-label="Drink to heal"><b data-i="gourd"></b><em></em></button>
-  <button class="ctl sm" id="cArt" data-n="Cuts" aria-label="Thousand Cuts"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" pathLength="100"/><circle cx="50" cy="50" r="46" pathLength="100" id="artA"/></svg><b data-i="cuts"></b></button>
+  <button class="ctl sm" id="cArt" data-n="Dread" aria-label="Dread"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" pathLength="100"/><circle cx="50" cy="50" r="46" pathLength="100" id="artA"/></svg><b data-i="dread"></b></button>
 </div>
 
 <main id="menu" class="screen">

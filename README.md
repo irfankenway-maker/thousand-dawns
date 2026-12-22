@@ -17,6 +17,6 @@ To ship a new version: raise `version` in `desktop/package.json`, push to main, 
 
 ## Where things are
 
-`src/main.js` the run, the hill, what each fight event sounds and feels like; `src/ui.js` screens and fight display; `src/data.js` acts, blessings, shrine, clothes and prices; `src/fight.js` the fighting; `src/foes.js` enemies, generals, duels; `src/rig.js` movement; `src/body.js` bodies, armour, cloth patterns; `src/places.js`, `land.js`, `grove.js`, `build.js` the twelve places; `src/sky.js` eight times of day; `src/gfx.js` light and film; `src/input.js` touch, keyboard, controller and its layout; `src/audio.js` sounds.
+`src/main.js` the run, the hill, what each fight event sounds and feels like; `src/ui.js` screens and fight display; `src/data.js` acts, blessings, shrine, clothes and prices; `src/fight.js` the fighting; `src/foes.js` enemies, generals, duels; `src/clips.js` every pose and cut, `src/rig.js` how bodies move and come apart; `src/body.js` bodies, armour, cloth patterns; `src/places.js`, `land.js`, `grove.js`, `build.js` the twelve places; `src/sky.js` eight times of day; `src/gfx.js` light and film; `src/input.js` touch, keyboard, controller and its layout; `src/audio.js` sounds.
 
 The soundtrack was made with Suno. Sounds are synthesised in code. Typefaces: Zen Antique, Zen Kaku Gothic New (SIL Open Font License). The story and its people are invented.
