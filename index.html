@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>A Thousand Dawns</title>
+<meta name="description" content="A samurai roguelike set in the Mongol invasions of Japan. Fall, wake at the same dawn, and fight your way back to the sea.">
+<meta name="theme-color" content="#0e1420">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
+</head>
+<body>
+<canvas id="gl" aria-label="A Thousand Dawns game view"></canvas>
+<div id="bars" aria-hidden="true"><i></i><i></i></div>
+
+<div id="play" hidden>
+  <div id="feel"></div>
+  <div id="stick"><i id="knob"></i></div>
+  <div id="vital">
+    <button id="seal" aria-label="Change stance"><b id="sealK">鷺</b></button>
+    <div class="col"><div id="hp"><i id="hpL"></i><i id="hpB"></i></div><div id="gm"><i></i></div><div id="kit"><span id="gourds"></span><span id="stN"></span></div></div>
+  </div>
+  <div id="spirit" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" pathLength="100"/><circle cx="50" cy="50" r="45" pathLength="100" id="spA"/></svg></div>
+  <div id="purse"><span id="stage"></span><span id="mon" class="mon">0</span><span id="res" class="res">0</span></div>
+  <button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button>
+  <div id="boss" hidden><b id="bossN"></b><span id="bossT"></span><div class="bar"><i id="bossL"></i><i id="bossH"></i></div><div class="pb"><i id="bossP"></i></div></div>
+  <div id="over" aria-hidden="true"></div>
+  <div id="strike" aria-hidden="true"><b>斬</b><span>Strike</span></div>
+  <div id="combo" aria-hidden="true"><b></b><span>cuts</span></div>
+  <div id="say" role="status"></div>
+  <div id="coach" role="status"></div>
+  <div id="big" aria-hidden="true"></div>
+  <div id="wheel" aria-hidden="true"></div>
+  <div id="tools" aria-hidden="true"></div>
+  <button class="ctl" id="cLight" aria-label="Attack. Hold for a heavy attack"><b>斬</b></button>
+  <button class="ctl" id="cGuard" aria-label="Guard and parry"><b>守</b></button>
+  <button class="ctl" id="cDodge" aria-label="Dodge"><b>避</b></button>
+  <button class="ctl sm" id="cThrow" aria-label="Bow and kunai"><b>矢</b><em></em></button>
+  <button class="ctl sm" id="cHeal" aria-label="Drink to heal"><b>瓢</b><em></em></button>
+  <button class="ctl sm" id="cArt" aria-label="Thousand Cuts"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" pathLength="100"/><circle cx="50" cy="50" r="46" pathLength="100" id="artA"/></svg><b>千</b></button>
+</div>
+
+<main id="menu" class="screen">
+  <div id="logo"><span class="k" aria-hidden="true">千の暁</span><h1>A Thousand Dawns</h1><p id="pitch"></p></div>
+  <nav id="nav"><button id="go" class="big"><span>Set out</span></button><button id="toWear"><span>Wardrobe</span></button><button id="toShrine"><span>Hill shrine</span></button><button id="toFree"><span>Free Play</span></button><button id="toSet"><span>Settings</span></button><button id="install" hidden><span>Install on this phone</span></button><button id="exit" hidden><span>Quit game</span></button></nav>
+  <p id="wallet"><span class="mon" id="wM">0</span><span class="res" id="wR">0</span></p>
+</main>
+
+<section id="ready" class="screen side" hidden aria-labelledby="readyT">
+  <h2 id="readyT">Difficulty</h2><div id="levels" role="group" aria-label="Difficulty"></div><div id="rankRow"></div>
+  <div class="acts"><button id="start" class="big"><span>Walk down the hill</span></button><button class="txt back">Back</button></div>
+</section>
+
+<section id="wear" class="screen side" hidden aria-labelledby="wearT">
+  <h2 id="wearT">Wardrobe</h2><div id="tabs" role="group" aria-label="Parts"></div><div id="rack"></div><div id="note"></div>
+  <div class="acts"><button id="wearOk" class="big"><span>Done</span></button><button id="random" class="txt">Surprise me</button><button class="txt back">Back</button></div><p class="wal"><span class="mon">0</span></p>
+</section>
+
+<section id="shrine" class="screen side" hidden aria-labelledby="shT">
+  <h2 id="shT">Hill shrine</h2><p class="lead">What you learn here stays, even when you fall.</p><div id="lessons"></div><div class="acts"><button class="txt back">Back</button></div><p class="wal"><span class="res">0</span></p>
+</section>
+
+<section id="pick" class="screen mid" hidden aria-labelledby="pickT"><h2 id="pickT"></h2><p class="lead" id="pickP"></p><div id="cards"></div><div class="acts"><button id="redraw" class="txt"></button></div></section>
+
+<section id="pause" class="screen side" hidden aria-labelledby="pauseT">
+  <h2 id="pauseT">Settings</h2><div id="bag"></div>
+  <div id="opts"></div>
+  <div class="acts"><button id="resume" class="big"><span>Return to the fight</span></button><button id="giveup" class="txt">End this dawn</button></div>
+</section>
+
+<section id="keys" class="screen side" hidden aria-labelledby="keysT"><h2 id="keysT">Controller layout</h2><p class="lead" id="keysP">Choose an action, then press any button or push any stick for it.</p><div id="binds"></div><div class="acts"><button id="keysReset" class="txt">Reset to default</button><button class="txt back">Back</button></div></section>
+
+<section id="end" class="screen mid" hidden aria-labelledby="endT"><span class="k" id="endK" aria-hidden="true"></span><h2 id="endT"></h2><p class="lead" id="endP"></p><dl id="tally"></dl><div class="acts"><button id="again" class="big"><span>Wake</span></button></div></section>
+
+<div id="card" aria-live="polite"><span class="k"></span><div><small></small><b></b><p></p></div></div>
+<div id="duelcard" aria-hidden="true"><b></b><span></span><q></q></div>
+<p id="news" role="status"></p>
+<div id="hints" aria-hidden="true"></div>
+<div id="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div id="rotate"><b>横</b><p>Turn your phone sideways</p></div>
+<div id="boot"><b>暁</b><p id="bootP">The tide is still out</p></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
