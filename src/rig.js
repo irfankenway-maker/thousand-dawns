@@ -1,5 +1,5 @@
 // Movement. A pose says where the hips, chest, hands, blade and feet are; arms and legs are solved from that every frame.
-import * as THREE from 'three'; import { BIND, UNBIND, BONES as Z, NB, DIM as D } from './body.js'; import { clamp, lerp, smooth } from './util.js'; import { U } from './gfx.js'; import { CLIPS, STANCE, I, NC, full } from './clips.js'; export { CLIPS, STANCE };
+import * as THREE from 'three'; import { BIND, UNBIND, BONES as Z, NB, DIM as D } from './body.js'; import { clamp, lerp, smooth } from './util.js'; import { U } from './gfx.js'; import { CLIPS, STANCE, I, NC, full } from './clips.js'; export { CLIPS, STANCE }; import { set } from './save.js';
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), v4 = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e1 = new THREE.Euler(0, 0, 0, 'YXZ'), UPV = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1), NIL = new THREE.Vector3(1e-4, 1e-4, 1e-4), inv = new THREE.Matrix4(), mm = new THREE.Matrix4();
 const BQ = BIND.map((m) => new THREE.Quaternion().setFromRotationMatrix(m)), BY = BIND.map((m) => new THREE.Vector3().setFromMatrixColumn(m, 1));
 class Bones extends THREE.Skeleton { constructor() { super([], []); const n = 12; this.boneMatrices = new Float32Array(n * n * 4); this.boneTexture = new THREE.DataTexture(this.boneMatrices, n, n, THREE.RGBAFormat, THREE.FloatType); this.boneTexture.needsUpdate = true; } update() {} computeBoneTexture() { return this; } }
@@ -77,7 +77,7 @@ export class Rig {
   drop(scene) { for (const c of this.caps) c.free(scene); this.caps = []; }
   at(b, out, y = 0) { return out.set(0, y, 0).applyMatrix4(this.w[b]).applyMatrix4(this.world); }
 }
-// ---- pieces. What is cut away keeps the shape it had, spins, lands and lies still. The cut face glows like hot iron and goes dark: no blood
+// ---- pieces. What is cut away keeps the shape it had, spins, lands and lies still. With blood off the cut face glows like hot iron and goes dark
 const LOWER = [Z.HIPS, Z.TL, Z.SL, Z.OL, Z.TR, Z.SR, Z.OR];
 export const CUTS = {
   head: { set: [Z.HEAD, Z.R1, Z.R2], at: Z.HEAD, on: Z.CHEST, r: .062, y: .0, to: [Z.HEAD, .16] },
@@ -87,11 +87,12 @@ export const CUTS = {
   waist: { set: [Z.CHEST], at: Z.CHEST, on: Z.HIPS, r: .135, y: 0, to: [Z.CHEST, 0] },
 };
 const DISC = new THREE.SphereGeometry(1, 14, 7); DISC.scale(1, .16, 1); const HOT = new THREE.Color(5, 2, .7), COLD = new THREE.Color('#1c1210'), dq = new THREE.Quaternion(), dv = new THREE.Vector3(), dm = new THREE.Matrix4();
+const RAW = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .22 }); { const P = DISC.attributes.position, a = new Float32Array(P.count * 3), c = new THREE.Color(); for (let i = 0; i < P.count; i++) { const r = Math.hypot(P.getX(i), P.getZ(i)); c.set(r < .3 ? '#d8c8a8' : r < .5 ? '#6e120e' : r < .85 ? '#520806' : '#2c0403'); a.set([c.r, c.g, c.b], i * 3); } DISC.setAttribute('color', new THREE.BufferAttribute(a, 3)); }
 class Cap { // the face of a cut
-  constructor(S, scene) { this.S = S; this.m = new THREE.MeshBasicMaterial({ color: HOT.clone() }); this.mesh = new THREE.Mesh(DISC, this.m); this.mesh.matrixAutoUpdate = false; this.mesh.frustumCulled = false; this.t = 0; this.scene = scene; scene.add(this.mesh); }
-  tick(dt) { this.t += dt; const k = Math.min(1, this.t / 1.1); this.m.color.lerpColors(HOT, COLD, 1 - (1 - k) ** 2); }
+  constructor(S, scene) { this.S = S; this.raw = set.blood; this.m = this.raw ? RAW : new THREE.MeshBasicMaterial({ color: HOT.clone() }); this.mesh = new THREE.Mesh(DISC, this.m); this.mesh.matrixAutoUpdate = false; this.mesh.frustumCulled = false; this.t = 0; this.scene = scene; scene.add(this.mesh); }
+  tick(dt) { this.t += dt; if (this.raw) return; const k = Math.min(1, this.t / 1.1); this.m.color.lerpColors(HOT, COLD, 1 - (1 - k) ** 2); }
   place(rig, world) { const S = this.S, a = rig.bp[S.at], z = S.r * (S === CUTS.waist ? .78 : 1); dq.copy(rig.bq[S.on]); if (S.on === Z.CHEST && S.at !== Z.HEAD) dq.multiply(q2.setFromAxisAngle(v1.set(0, 0, 1), Math.PI / 2)); dv.set(0, S.y, 0).applyQuaternion(rig.bq[S.on]).add(a); this.mesh.matrix.compose(dv, dq, v1.set(S.r, S.r, z)).premultiply(world); this.mesh.matrixWorldNeedsUpdate = true; }
-  free() { this.scene.remove(this.mesh); this.m.dispose(); }
+  free() { this.scene.remove(this.mesh); if (!this.raw) this.m.dispose(); }
 }
 // only the triangles of the piece, sharing everything else with the body
 const pieceGeo = (geo, S, id) => { const C = (geo.userData.cut ??= {}); if (C[id]) return C[id]; const g = new THREE.BufferGeometry(), ix = geo.index.array, si = geo.attributes.skinIndex.array, sw = geo.attributes.skinWeight.array, out = [], inn = (v) => { let t = 0; for (let k = 0; k < 4; k++) if (S.set.includes(si[v * 4 + k])) t += sw[v * 4 + k]; return t > .01; }; for (let i = 0; i < ix.length; i += 3) if (inn(ix[i]) || inn(ix[i + 1]) || inn(ix[i + 2])) out.push(ix[i], ix[i + 1], ix[i + 2]); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(out); g.boundingSphere = geo.boundingSphere; return (C[id] = g); };
