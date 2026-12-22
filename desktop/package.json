@@ -3,7 +3,7 @@
   "productName": "A Thousand Dawns",
   "version": "1.0.0",
   "description": "A Thousand Dawns for Steam Deck and Linux",
-  "homepage": "https://thousand-dawns.vercel.app",
+  "homepage": "https://thousand-dawns-self.vercel.app",
   "author": "A Thousand Dawns",
   "private": true,
   "main": "main.cjs",

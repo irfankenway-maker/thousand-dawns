@@ -2,7 +2,7 @@
 
 A samurai roguelike for the phone browser and the Steam Deck. You are Hayato Kuga, Hakata Bay, 1281. Fight down four roads to the Khan's flagship; fall, and wake at the same dawn, a little stronger. Everything is real 3D, drawn in code with three.js.
 
-Play: https://thousand-dawns.vercel.app
+Play: https://thousand-dawns-self.vercel.app
 
 - `npm run dev` to work on it, `npm run build` to build.
 - `node scripts/input.test.mjs [pad|touch]` plays the page with a pretend controller and pretend thumbs (needs `npm run dev -- --port 5210`; or set `URL`).
