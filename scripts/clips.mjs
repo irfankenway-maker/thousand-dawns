@@ -1,0 +1,3 @@
+// node scripts/clips.mjs out.jpg '{look}' clip[:time] ...   one figure through many moments
+import { spawnSync } from 'node:child_process'; const [, , out, look, ...c] = process.argv, L = JSON.parse(look), list = c.map((x) => { const [n, t] = x.split(':'); return n === 'run' ? { ...L, vz: +t || 5.5, run: 1, ry: .9 } : { ...L, clip: n, t: +t || .2, ry: L.ry ?? .7 }; });
+const r = spawnSync('node', ['scripts/fig.mjs', out, JSON.stringify({ d: 8 + list.length * .25, gap: 1.75, ty: 1, y: 1.6, fov: 34 }), JSON.stringify(list), 'home', 'noon'], { encoding: 'utf8', env: process.env }); console.log(r.stdout, r.stderr);

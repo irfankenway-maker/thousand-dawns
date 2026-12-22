@@ -1,0 +1,10 @@
+{
+  "name": "thousand-dawns",
+  "version": "1.0.0",
+  "description": "A samurai roguelike set in the Mongol invasions of Japan",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
+  "dependencies": { "three": "^0.188.0" },
+  "devDependencies": { "vite": "^8.4.5" }
+}

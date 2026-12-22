@@ -1,0 +1,7 @@
+node_modules
+dist
+fonts/*.ttf
+*.log
+desktop/release
+desktop/node_modules
+desktop/web
