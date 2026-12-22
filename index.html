@@ -21,7 +21,7 @@
   <div id="feel"></div>
   <div id="stick"><i id="knob"></i></div>
   <div id="vital">
-    <button id="seal" aria-label="Change stance"><b id="sealK">鷺</b></button>
+    <button id="seal" aria-label="Change stance"><b id="sealK"></b></button>
     <div class="col"><div id="hp"><i id="hpL"></i><i id="hpB"></i></div><div id="gm"><i></i></div><div id="kit"><span id="gourds"></span><span id="stN"></span></div></div>
   </div>
   <div id="spirit" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" pathLength="100"/><circle cx="50" cy="50" r="45" pathLength="100" id="spA"/></svg></div>
@@ -29,30 +29,29 @@
   <button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button>
   <div id="boss" hidden><b id="bossN"></b><span id="bossT"></span><div class="bar"><i id="bossL"></i><i id="bossH"></i></div><div class="pb"><i id="bossP"></i></div></div>
   <div id="over" aria-hidden="true"></div>
-  <div id="strike" aria-hidden="true"><b>斬</b><span>Strike</span></div>
+  <div id="strike" aria-hidden="true"><span>Strike</span></div>
   <div id="combo" aria-hidden="true"><b></b><span>cuts</span></div>
   <div id="say" role="status"></div>
   <div id="coach" role="status"></div>
-  <div id="big" aria-hidden="true"></div>
   <div id="wheel" aria-hidden="true"></div>
   <div id="tools" aria-hidden="true"></div>
-  <button class="ctl" id="cLight" data-n="Attack" aria-label="Attack. Hold for a heavy attack"><b>斬</b></button>
-  <button class="ctl" id="cGuard" data-n="Guard" aria-label="Guard and parry"><b>守</b></button>
-  <button class="ctl" id="cDodge" data-n="Dodge" aria-label="Dodge"><b>避</b></button>
-  <button class="ctl sm" id="cThrow" data-n="Shoot" aria-label="Bow and kunai"><b>矢</b><em></em></button>
-  <button class="ctl sm" id="cHeal" data-n="Drink" aria-label="Drink to heal"><b>瓢</b><em></em></button>
-  <button class="ctl sm" id="cArt" data-n="Cuts" aria-label="Thousand Cuts"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" pathLength="100"/><circle cx="50" cy="50" r="46" pathLength="100" id="artA"/></svg><b>千</b></button>
+  <button class="ctl" id="cLight" data-n="Attack" aria-label="Attack. Hold for a heavy attack"><b data-i="sword"></b></button>
+  <button class="ctl" id="cGuard" data-n="Guard" aria-label="Guard and parry"><b data-i="guard"></b></button>
+  <button class="ctl" id="cDodge" data-n="Dodge" aria-label="Dodge"><b data-i="dodge"></b></button>
+  <button class="ctl sm" id="cThrow" data-n="Shoot" aria-label="Bow and kunai"><b data-i="arrow"></b><em></em></button>
+  <button class="ctl sm" id="cHeal" data-n="Drink" aria-label="Drink to heal"><b data-i="gourd"></b><em></em></button>
+  <button class="ctl sm" id="cArt" data-n="Cuts" aria-label="Thousand Cuts"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" pathLength="100"/><circle cx="50" cy="50" r="46" pathLength="100" id="artA"/></svg><b data-i="cuts"></b></button>
 </div>
 
 <main id="menu" class="screen">
-  <div id="logo"><span class="k" aria-hidden="true">千の暁</span><h1>A Thousand Dawns</h1><p id="pitch"></p></div>
-  <nav id="nav"><button id="go" class="big"><span>Set out</span></button><button id="toWear"><span>Wardrobe</span></button><button id="toShrine"><span>Hill shrine</span></button><button id="toFree"><span>Free Play</span></button><button id="toSet"><span>Settings</span></button><button id="install" hidden><span>Install on this phone</span></button><button id="exit" hidden><span>Quit game</span></button></nav>
+  <div id="logo"><h1>A Thousand Dawns</h1><p id="pitch"></p></div>
+  <nav id="nav"><button id="go" class="big"><span>Go to war</span></button><button id="toWear"><span>Wardrobe</span></button><button id="toShrine"><span>Hill shrine</span></button><button id="toFree"><span>Free Play</span></button><button id="toSet"><span>Settings</span></button><button id="install" hidden><span>Install on this phone</span></button><button id="exit" hidden><span>Quit game</span></button></nav>
   <p id="wallet"><span class="mon" id="wM">0</span><span class="res" id="wR">0</span></p>
 </main>
 
 <section id="ready" class="screen side" hidden aria-labelledby="readyT">
   <h2 id="readyT">Difficulty</h2><div id="levels" role="group" aria-label="Difficulty"></div><div id="rankRow"></div>
-  <div class="acts"><button id="start" class="big"><span>Walk down the hill</span></button><button class="txt back">Back</button></div>
+  <div class="acts"><button id="start" class="big"><span>Go to war</span></button><button class="txt back">Back</button></div>
 </section>
 
 <section id="wear" class="screen side" hidden aria-labelledby="wearT">
@@ -76,13 +75,13 @@
 
 <section id="end" class="screen mid" hidden aria-labelledby="endT"><span class="k" id="endK" aria-hidden="true"></span><h2 id="endT"></h2><p class="lead" id="endP"></p><dl id="tally"></dl><div class="acts"><button id="again" class="big"><span>Wake</span></button></div></section>
 
-<div id="card" aria-live="polite"><span class="k"></span><div><small></small><b></b><p></p></div></div>
+<div id="card" aria-live="polite"><small></small><b></b><p></p></div>
 <div id="duelcard" aria-hidden="true"><b></b><span></span><q></q></div>
 <p id="news" role="status"></p>
 <div id="hints" aria-hidden="true"></div>
 <div id="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<div id="rotate"><b>横</b><p>Turn your phone sideways</p></div>
-<div id="boot"><b>暁</b><p id="bootP">The tide is still out</p></div>
+<div id="rotate"><b data-i="phone"></b><p>Turn your phone sideways</p></div>
+<div id="boot"><b></b><p id="bootP">The horns are sounding</p></div>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

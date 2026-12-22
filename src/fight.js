@@ -3,11 +3,11 @@ import * as THREE from 'three'; import { bodyGeo, makeMat, dye, ARMS } from './b
 const hyp = Math.hypot, R = (a, b) => a + Math.random() * (b - a), pick = (l) => l[Math.floor(Math.random() * l.length)], v = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), quat = new THREE.Quaternion(), sc = new THREE.Vector3(), pt = new THREE.Vector3();
 // Five ways to hold a sword. Each one undoes one kind of enemy.
 export const STANCES = [
-  { id: 'heron', name: 'Heron', kanji: '鷺', beats: 'sword', vs: 'Swords', tip: 'Even, quick cuts. A long thrust to finish.', chain: ['cut1', 'cut2', 'cut3', 'cut4'], rate: 1.12, dmg: 1, post: 1, heavy: 'thrust', hd: 1, hp: 1.1, lunge: 2.6, col: '#cfe4ff' },
-  { id: 'boar', name: 'Boar', kanji: '猪', beats: 'shield', vs: 'Shields', tip: 'Hammering cuts from above that crack a raised shield.', chain: ['cut3', 'heavy', 'cut3', 'cut1'], rate: 1.08, dmg: .95, post: 1.5, heavy: 'heavy', hd: 1, hp: 1.7, lunge: 2.4, col: '#ffd9a0' },
-  { id: 'snake', name: 'Snake', kanji: '蛇', beats: 'spear', vs: 'Spears', tip: 'Slips past the point and cuts from the side.', chain: ['cut2', 'cut1', 'cut2', 'cut4'], rate: 1.32, dmg: .86, post: .95, heavy: 'cut4', hd: 1.05, hp: 1.1, lunge: 3.9, col: '#b8f0d0' },
-  { id: 'bear', name: 'Bear', kanji: '熊', beats: 'brute', vs: 'Brutes', tip: 'Slow, wide and heavy. Big men fall like trees.', chain: ['cut1', 'heavy', 'cut3'], rate: .94, dmg: 1.3, post: 1.35, heavy: 'cut3', hd: 1.45, hp: 1.5, lunge: 2.2, col: '#ffb0a0' },
-  { id: 'swallow', name: 'Swallow', kanji: '燕', beats: 'archer', vs: 'Archers', tip: 'One long leap closes the distance.', chain: ['thrust', 'cut2', 'cut4'], rate: 1.25, dmg: .95, post: .9, heavy: 'thrust', hd: 1.15, hp: 1, lunge: 7.5, col: '#e0ccff' },
+  { id: 'heron', name: 'Heron', icon: 'sword', beats: 'sword', vs: 'Swords', tip: 'Even, quick cuts. A long thrust to finish.', chain: ['cut1', 'cut2', 'cut3', 'cut4'], rate: 1.12, dmg: 1, post: 1, heavy: 'thrust', hd: 1, hp: 1.1, lunge: 2.6, col: '#cfe4ff' },
+  { id: 'boar', name: 'Boar', icon: 'shield', beats: 'shield', vs: 'Shields', tip: 'Hammering cuts from above that crack a raised shield.', chain: ['cut3', 'heavy', 'cut3', 'cut1'], rate: 1.08, dmg: .95, post: 1.5, heavy: 'heavy', hd: 1, hp: 1.7, lunge: 2.4, col: '#ffd9a0' },
+  { id: 'snake', name: 'Snake', icon: 'spear', beats: 'spear', vs: 'Spears', tip: 'Slips past the point and cuts from the side.', chain: ['cut2', 'cut1', 'cut2', 'cut4'], rate: 1.32, dmg: .86, post: .95, heavy: 'cut4', hd: 1.05, hp: 1.1, lunge: 3.9, col: '#b8f0d0' },
+  { id: 'bear', name: 'Bear', icon: 'mace', beats: 'brute', vs: 'Brutes', tip: 'Slow, wide and heavy. Big men fall like trees.', chain: ['cut1', 'heavy', 'cut3'], rate: .94, dmg: 1.3, post: 1.35, heavy: 'cut3', hd: 1.45, hp: 1.5, lunge: 2.2, col: '#ffb0a0' },
+  { id: 'swallow', name: 'Swallow', icon: 'bow', beats: 'archer', vs: 'Archers', tip: 'One long leap closes the distance.', chain: ['thrust', 'cut2', 'cut4'], rate: 1.25, dmg: .95, post: .9, heavy: 'thrust', hd: 1.15, hp: 1, lunge: 7.5, col: '#e0ccff' },
 ];
 const HIT = { cut1: [.165, 1.05, 2.3], cut2: [.15, 1.2, 2.3], cut3: [.195, .8, 2.4], cut4: [.27, 3.2, 2.5], heavy: [.15, 1.2, 2.5], thrust: [.2, .5, 2.9] }; // lands, half-angle, reach
 export const LEVELS = {
