@@ -1,0 +1,24 @@
+# Builds the Steam Deck file. Publishing a release attaches it there.
+name: Steam Deck file
+on:
+  release: { types: [published] }
+  push: { branches: [main], paths: ['desktop/**', '.github/workflows/deck.yml'] }
+permissions: { contents: write }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - if: github.event_name == 'release'
+        name: The tag must match the version, or the self-update would loop
+        run: test "$TAG" = "v$(node -p "require('./desktop/package.json').version")"
+        env: { TAG: '${{ github.event.release.tag_name }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm ci && npm run build
+        working-directory: desktop
+      - run: test "$(stat -c %s desktop/out/ThousandDawns-SteamDeck.AppImage)" -gt 80000000
+      - if: github.event_name == 'release'
+        run: gh release upload "$TAG" desktop/out/ThousandDawns-SteamDeck.AppImage --clobber
+        env: { GH_TOKEN: '${{ github.token }}', TAG: '${{ github.event.release.tag_name }}' }

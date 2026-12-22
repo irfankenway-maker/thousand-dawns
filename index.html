@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<meta property="og:title" content="A Thousand Dawns"><meta property="og:image" content="https://thousand-dawns.vercel.app/shot-1.jpg">
 <link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
 </head>
 <body>
@@ -35,12 +36,12 @@
   <div id="big" aria-hidden="true"></div>
   <div id="wheel" aria-hidden="true"></div>
   <div id="tools" aria-hidden="true"></div>
-  <button class="ctl" id="cLight" aria-label="Attack. Hold for a heavy attack"><b>斬</b></button>
-  <button class="ctl" id="cGuard" aria-label="Guard and parry"><b>守</b></button>
-  <button class="ctl" id="cDodge" aria-label="Dodge"><b>避</b></button>
-  <button class="ctl sm" id="cThrow" aria-label="Bow and kunai"><b>矢</b><em></em></button>
-  <button class="ctl sm" id="cHeal" aria-label="Drink to heal"><b>瓢</b><em></em></button>
-  <button class="ctl sm" id="cArt" aria-label="Thousand Cuts"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" pathLength="100"/><circle cx="50" cy="50" r="46" pathLength="100" id="artA"/></svg><b>千</b></button>
+  <button class="ctl" id="cLight" data-n="Attack" aria-label="Attack. Hold for a heavy attack"><b>斬</b></button>
+  <button class="ctl" id="cGuard" data-n="Guard" aria-label="Guard and parry"><b>守</b></button>
+  <button class="ctl" id="cDodge" data-n="Dodge" aria-label="Dodge"><b>避</b></button>
+  <button class="ctl sm" id="cThrow" data-n="Shoot" aria-label="Bow and kunai"><b>矢</b><em></em></button>
+  <button class="ctl sm" id="cHeal" data-n="Drink" aria-label="Drink to heal"><b>瓢</b><em></em></button>
+  <button class="ctl sm" id="cArt" data-n="Cuts" aria-label="Thousand Cuts"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" pathLength="100"/><circle cx="50" cy="50" r="46" pathLength="100" id="artA"/></svg><b>千</b></button>
 </div>
 
 <main id="menu" class="screen">

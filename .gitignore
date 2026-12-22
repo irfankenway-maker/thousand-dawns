@@ -2,6 +2,9 @@ node_modules
 dist
 fonts/*.ttf
 *.log
-desktop/release
+desktop/out
+desktop/game
+shots
+.vercel
 desktop/node_modules
 desktop/web
