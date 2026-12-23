@@ -21,4 +21,4 @@ To ship a new version: raise `version` in `desktop/package.json`, push to main, 
 
 In the code Resolve, the circles above the health bar, is `will`; `resolve` is the old name of Memories, the currency of the shrine. Blood, dialogue and standoffs can be turned off in Settings. Saves from before 1.4 are carried over in `src/save.js`.
 
-The soundtrack was made with Suno. Cuts, falls and voices were made with ElevenLabs (`public/audio/flesh.ogg`, pieces listed in `src/audio.js`); the other sounds are synthesised in code, and so is the Dread music (`public/audio/dread.ogg`, a loop). Typefaces: Zen Antique, Zen Kaku Gothic New (SIL Open Font License). The story and its people are invented.
+The soundtrack and the Dread march (`public/audio/march.ogg`, a loop) were made with Suno. Cuts, falls and voices were made with ElevenLabs (`public/audio/flesh.ogg`, pieces listed in `src/audio.js`); the other sounds are synthesised in code. Typefaces: Zen Antique, Zen Kaku Gothic New (SIL Open Font License). The story and its people are invented.

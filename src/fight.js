@@ -168,8 +168,8 @@ export class Fight {
   // resolve grows with every hit, break, parry and kill
   earn(n, k) { const p = this.hero, st = p.st, was = Math.floor(p.will + .001); if (p.dead) return; p.will = Math.min(st.will, p.will + n * st.wg * (1 + (st[k] ?? 0)) * (this.level.will ?? 1) * (st.wLow && p.hp < p.max * .3 ? 1 + st.wLow : 1)); if (Math.floor(p.will + .001) > was) this.on('will', Math.floor(p.will + .001)); }
   heal(n) { const p = this.hero; if (p.dead) return; const h = Math.min(n, p.max - p.hp); p.hp += h; if (n > 3) { for (let i = 0; i < 10; i++) this.fx.add({ x: p.x + R(-.4, .4), y: p.y + R(.2, 1), z: p.z + R(-.4, .4), vy: R(.8, 1.8), life: R(.5, .9), s: .05, s1: .01, k: 4, c: '#8cffb0', b: 2 }); } this.on('heal', n); }
-  // the camera only leaves your shoulder for a kill worth it: a general or a named rival, and now and then the last man standing
-  showy(f) { const big = (f.boss || f.duel) && !(this.dread > 0), last = !this.more && this.foes.every((g) => g.dead || g === f); if (!big && !(last && this.showT > 100 && Math.random() < .5)) return false; this.showT = 0; return true; }
+  // the camera only leaves your shoulder for a kill worth it: a general, a named rival, and by chance any other man, never two close together
+  showy(f) { const big = (f.boss || f.duel) && !(this.dread > 0), last = !this.more && this.foes.every((g) => g.dead || g === f); if (!big && !(this.showT > (this.showGap ?? 40) && Math.random() < (last ? .7 : .4))) return false; this.showT = 0; this.showGap = R(35, 80); return true; }
   // ---- the standoff. Everyone stops. Hold your hand on the sword, let go the moment he moves. Then the next one comes, and the next
   standoff(win) {
     const p = this.hero, A = this.foes.filter((f) => !f.dead), f = A.filter((g) => !g.K.far && !g.K.heavy).sort((a, b) => p.dist(a) - p.dist(b))[0]; if (!f) return false; for (const g of A) { g.state = 'held'; g.enter = 0; g.token = 0; g.vx = g.vz = 0; g.rig.setStance(g.ward ?? g.kam, .3); }
