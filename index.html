@@ -25,6 +25,7 @@
   </div>
   <div id="spirit" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" pathLength="100"/><circle cx="50" cy="50" r="45" pathLength="100" id="spA"/></svg></div>
   <div id="purse"><span id="tier"></span><span id="stage"></span><span id="mon" class="mon">0</span><span id="res" class="res">0</span></div>
+  <div id="upd" role="status"><i></i><span></span></div>
   <button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button>
   <div id="dread" aria-hidden="true"><i></i><i></i><i></i></div>
   <div id="boss" hidden><b id="bossN"></b><span id="bossT"></span><div class="bar"><i id="bossL"></i><i id="bossH"></i></div><div class="pb"><i id="bossP"></i></div></div>
@@ -49,7 +50,7 @@
 
 <main id="menu" class="screen">
   <div id="logo"><h1>A Thousand Dawns</h1><p id="pitch"></p></div>
-  <nav id="nav"><button id="go" class="big"><span>Go to war</span></button><button id="toDay"><span>Challenge of the day</span></button><button id="toGear"><span>Gear</span></button><button id="toShrine"><span>Levels and shrine</span></button><button id="toHome"><span>Rebuild home</span></button><button id="toWear"><span>Wardrobe</span></button><button id="toFree"><span>Free Play</span></button><button id="toSet"><span>Settings</span></button><button id="install" hidden><span>Install on this phone</span></button><button id="exit" hidden><span>Quit game</span></button></nav>
+  <nav id="nav"><button id="go" class="big"><span>Go to war</span></button><button id="update" hidden><span></span><small></small></button><button id="toDay"><span>Challenge of the day</span></button><button id="toGear"><span>Gear</span></button><button id="toShrine"><span>Levels and shrine</span></button><button id="toHome"><span>Rebuild home</span></button><button id="toWear"><span>Wardrobe</span></button><button id="toFree"><span>Free Play</span></button><button id="toSet"><span>Settings</span></button><button id="install" hidden><span>Install on this phone</span></button><button id="exit" hidden><span>Quit game</span></button></nav>
   <div id="rank"></div><p id="wallet"><span class="mon" id="wM">0</span><span class="res" id="wR">0</span></p>
 </main>
 
@@ -87,7 +88,7 @@
 <section id="pause" class="screen side" hidden aria-labelledby="pauseT">
   <h2 id="pauseT">Settings</h2><div id="bag"></div>
   <div id="opts"></div>
-  <div class="acts"><button id="resume" class="big"><span>Return to the fight</span></button><button id="giveup" class="txt">End this dawn</button></div>
+  <div class="acts"><button id="resume" class="big"><span>Return to the fight</span></button><button id="updateP" class="txt" hidden></button><button id="giveup" class="txt">End this dawn</button></div>
 </section>
 
 <section id="keys" class="screen side" hidden aria-labelledby="keysT"><h2 id="keysT">Controller layout</h2><p class="lead" id="keysP">Choose an action, then press any button or push any stick for it.</p><div id="binds"></div><div class="acts"><button id="keysReset" class="txt">Reset to default</button><button class="txt back">Back</button></div></section>
