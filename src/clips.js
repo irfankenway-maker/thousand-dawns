@@ -234,10 +234,11 @@ Object.assign(CLIPS, {
 // ---- weight. Before a blow he sinks back and coils; then hips, back and shoulders all go into it, and it drags him on after the blade
 const HEFT = { cut1: .8, cut2: .8, cut3: .9, cut4: .9, cut5: .9, cut6: .8, cut7: .7, cut8: .8, thrust: .6, hCrown: 1.35, hHammer: 1.35, hHammer2: 1.35, hRise: 1.2, hRise2: 1.2, hWide: 1.35, hWide2: 1.35, hLeap: .7,
   eCut: [1, .55], eSide: [1, .49], eThrust: [.7, .65], eOver: [1.35, .84], eRise: [1, .535], eLow: [.9, .575], sA: [1, .61], sB: [1, .53], sC: [1, .575], sD: [.7, .595], shT: [.7, .555], pA: [.8, .64], pB: [1.1, .76], pC: [1.2, .775], pE: [1.1, .655], mA: [1.5, .97], mB: [1.5, .86], mC: [1.5, .73], tC: [1, .615] };
+const PUSH = 1.4;
 for (const n in HEFT) {
   const c = CLIPS[n], [W, h] = Array.isArray(HEFT[n]) ? HEFT[n] : [HEFT[n], c.hit[0]], P = []; let p = STANCE[c.s]; for (const [, o] of c.k) P.push(p = o === null ? STANCE[c.s] : full(o, p)); let i0 = 0, i1 = c.k.length - 1; c.k.forEach(([t], i) => { if (t < h * .86) i0 = i; }); for (let i = c.k.length - 1; i >= 0; i--) if (c.k[i][0] > h + .035) i1 = i;
   const db = P[i1][I.bx] - P[i0][I.bx], D = Math.abs(db) < .45 ? 0 : Math.sign(db), up = P[i1][I.gy] > P[i0][I.gy] + .2, sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-  c.k = c.k.map(([t, o], i) => { if (o === null) return [t, o]; const s = t / h, w = W * (s < .7 ? sm(0, .7, s) : 1 - sm(.7, 1, s)), d = W * sm(.78, 1.22, s), q = {}; CH.forEach((k, j) => (q[k] = P[i][j])); q.hz += -.07 * w + .1 * d; q.hx += D * (-.03 * w + .045 * d); q.hy += -.025 * w + (up ? .015 : -.04) * d; q.pit += -.05 * w + (up ? .03 : .13) * d; q.np -= (up ? 0 : .08) * d; q.cp += -.07 * w + (up ? -.05 : .04) * d; q.cr += D * (.1 * w - .13 * d); q.yaw += D * (-.13 * w + .19 * d); q.ny += D * (.1 * w - .14 * d); return [t, q]; });
+  c.k = c.k.map(([t, o], i) => { if (o === null) return [t, o]; const s = t / h, w = PUSH * W * (s < .7 ? sm(0, .7, s) : 1 - sm(.7, 1, s)), d = PUSH * W * sm(.78, 1.22, s), q = {}; CH.forEach((k, j) => (q[k] = P[i][j])); q.hz += -.07 * w + .1 * d; q.hx += D * (-.03 * w + .045 * d); q.hy += -.025 * w + (up ? .015 : -.04) * d; q.pit += -.05 * w + (up ? .03 : .13) * d; q.np -= (up ? 0 : .08) * d; q.cp += -.07 * w + (up ? -.05 : .04) * d; q.cr += D * (.1 * w - .13 * d); q.yaw += D * (-.13 * w + .19 * d); q.ny += D * (.1 * w - .14 * d); return [t, q]; });
 }
 // ---- caught by the blade and taken along with it. L: to his own left, R: to his right, D: beaten down, U: lifted
 Object.assign(CLIPS, {
@@ -255,6 +256,14 @@ Object.assign(CLIPS, {
   // struck down so hard that he meets the ground on his knees and then with his face
   dieD: { s: 0, hold: 1, k: [[0, {}], [.05, { cp: .95, np: .6, hy: -.44, lh: 0, lx: .4, ly: -.16, lz: .34, gx: -.44, gy: -.1, gz: .16, bx: -.7, by: -.2, bz: .5 }], [.14, { ...KNEES, hy: -.58, cp: 1.05 }], [.2, { hy: -.52 }], [.4, { ...FACE, hy: -.82, cp: .1 }], [.46, { hy: -.78 }], [.55, { hy: -.84 }]] },
 });
-for (const k of ['swR', 'hvR', 'dieX', 'dieC']) CLIPS[k.replace(/R$/, 'L') + (k[0] === 'd' ? 'm' : '')] = other(CLIPS[k], 1, 1);
+// knocked clean off his feet, and up again
+Object.assign(CLIPS, {
+  kdR: { s: 0, free: 1, k: [...CLIPS.dieX.k.slice(0, 7), [1, { rol: 1.62, cp: .5, np: .3, lx: .1, ly: .2, lz: .4 }], [1.3, { rol: .75, hx: -.8, hy: -.62, cp: .7, np: 0, ax: -.2, ay: 0, az: .3, ex: -.5, ey: 0, ez: -.25, ep: .6, lx: .1, ly: -.3, lz: .4, gx: -.4, gy: -.2, gz: .2, bx: -.5, by: -.3, bz: .8 }], [1.55, { rol: .1, hx: -.3, hy: -.45, cp: .66, ax: .1, ex: -.3 }], [1.95, null]] },
+  kdB: { s: 0, free: 1, k: [[0, {}], [.06, { cp: -.5, np: -.6, hy: .04, hz: -.12, lh: 0, lx: .52, ly: .6, lz: .1, gx: -.54, gy: .6, gz: 0, bx: -.6, by: .7, bz: -.4, ap: .6, ep: .6 }], [.18, { pit: -.55, hy: .08, hz: -.4, ay: .34, ey: .42, az: .24, ez: .3 }], [.34, { pit: -1.25, hy: -.55, hz: -.72, ay: .34, ey: .42, az: .2, ez: .3 }], [.43, { ...FLAT, hz: -.86, ay: .1, ey: .16, az: 0, ez: .1 }], [.5, { hy: -.77, cp: .24 }], [.6, { hy: -.84, cp: 0, ay: 0, ey: 0 }], [.95, { cp: .3, np: .4, lx: .4, ly: 0 }], [1.25, { pit: -.5, hy: -.68, hz: -.6, cp: .6, np: .2, az: -.1, ez: -.5, lx: .4, ly: -.2, lz: -.3 }], [1.55, { pit: .1, hy: -.45, hz: -.3, cp: .6, az: .2, ez: -.4, ep: .5, lx: .3, ly: -.1, lz: .3 }], [1.95, null]] },
+  kdD: { s: 0, k: [...CLIPS.dieD.k.slice(0, 7), [.95, { cp: 0 }], [1.25, { ...KNEES, pit: .3, hy: -.6, hz: 0, cp: .7, np: -.2, ny: 0, az: -.1, ez: -.36, lx: .3, ly: -.4, lz: .4, gx: -.4, gy: -.3, gz: .2, bx: -.5, by: -.1, bz: .86 }], [1.55, { pit: .05, hy: -.42, az: .24, ap: .1, cp: .55 }], [1.95, null]] },
+});
+// the same great blows on a man who is already reeling
+for (const k of 'RDUF') { const c = CLIPS['hv' + k]; CLIPS['rh' + k] = { ...c, hold: 1, daze: 1, baked: undefined, k: [...c.k.filter(([t]) => t < .56), [1, STUN], [3, {}]] }; }
+for (const k of ['swR', 'hvR', 'kdR', 'rhR', 'dieX', 'dieC']) CLIPS[k.replace(/R$/, 'L') + (k[0] === 'd' ? 'm' : '')] = other(CLIPS[k], 1, 1);
 CLIPS.dieSm = other(CLIPS.dieS, 1, 1); for (const [k, a] of [['reelL', 1.35], ['reelR', 1.35]]) { const o = CLIPS[k].k[1][1]; for (const c of ['cy', 'cr', 'hx', 'ny']) o[c] *= a; o.hy = -.28; o.cp = .4; }
 for (const k in CLIPS) { CLIPS[k].name = k; CLIPS[k].len = CLIPS[k].k.at(-1)[0]; }
