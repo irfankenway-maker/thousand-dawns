@@ -4,28 +4,29 @@ import { set } from './save.js';
 const B = {
   me: {
     place: {
-      shore: ['Same tide. Same ships.', 'The sand remembers every one of us.', 'They landed here first. They end here too.', 'I counted the sails once. I stopped.'],
-      lilies: ['Red flowers. They will not show the blood.', 'My mother said never to pick these.', 'Walk softly. This field is a grave.'],
-      plain: ['Grass this high hides a hundred men.', 'Good. Room to swing.', 'The wind is behind me today.'],
-      paddies: ['Someone planted this rice. I mean to let them harvest it.', 'Watch the water. It shows who is behind you.', 'Mud on both sides. Nowhere to run. Good.'],
-      bamboo: ['Too quiet. Bamboo is never quiet.', 'Come out. I can hear you breathing.', 'I trained on a road like this one.'],
-      temple: ['No blood on the steps. I will try.', 'The monks are gone. I will ring the bell for them.', 'Even here.'],
-      village: ['Too late for the roofs.', 'There were children in this village.', 'I smell pine smoke. And worse.', 'Whoever lit this is still here.'],
-      any: ['Again.', 'One more field.', 'Stay behind me, crane.', 'Let us begin.', 'My hands know the way.', 'I have died on better ground than this.', 'The sun is not even up.', 'Breathe in. Draw. Breathe out.'] },
-    start: ['You came a long way to die.', 'Turn your ships around.', 'I will say it once. Leave.', 'Who is first?', 'All of you, then.', 'You should have stayed on the water.', 'I know how this ends. You do not.', 'Two at a time. Try to keep up.'],
-    more: ['More of them.', 'Good. I was not finished.', 'Keep coming.', 'How many mothers did you leave weeping?', 'Line up.'],
-    kill: ['Next.', 'Stay down.', 'Go home that way.', 'You were warned.', 'One less.', 'That was for the village.', 'Quick enough for you?', 'Sleep.', 'Your turn.', 'Tell the dead I am late.', 'Nobody will sing about you.', 'You held it wrong.'],
-    sever: ['You will not need that.', 'Leave it. It is not yours any more.', 'Steel through bone. It never gets quieter.', 'Look away if you must.', 'The rest of you, watch.'],
-    streak: ['Is that all?', 'You are breathing hard. I am not.', 'Who taught you? Ask for your silver back.', 'I have done this a thousand mornings.'],
-    parry: ['Slow.', 'I saw that yesterday.', 'Too early.', 'You showed me your shoulder.', 'Again. Better this time.'],
-    broken: ['Open.', 'Your guard is a story you tell yourself.', 'There you are.', 'Now.'],
-    low: ['Not yet.', 'I have bled more than this.', 'Stand up. Stand up.', 'One breath. That is enough.', 'Still here.'],
-    heal: ['Breathe.', 'It closes. It always closes.', 'Again, then.'],
-    power: ['Dawn.', 'Move, or do not.', 'Stand in a line.'],
-    dread: ['Look at me.', 'Now you see it.', 'Run. I like it better when you run.', 'I am what the tide left behind.'],
-    last: ['You are alone now.', 'Only you. Pick up your sword.', 'Everyone you came with is dead.', 'Do you want to live? Then why are you still holding that?'],
-    clear: ['It is quiet.', 'Rest now. All of you.', 'The gulls will come.', 'Wipe the blade. Walk on.', 'I do not even know their names.', 'One field. Not a war.', 'Not a cloud. What a waste of a morning.'],
-    dead: ['Not… here…', 'Again… then…', 'So it was you… this time.', 'The sky is so clear…'],
+      shore: ['Same tide. Same ships.', 'They landed here. They end here.', 'Burn the boats. Nobody leaves.'],
+      lilies: ['Red flowers. You will not show.', 'Good soil for graves.', 'Lie down among them.'],
+      plain: ['Room to swing.', 'Nowhere to hide. For you.', 'The wind is behind me.'],
+      paddies: ['Mud on both sides. Nowhere to run.', 'The water will go red.', 'Do not run. You will slip.'],
+      bamboo: ['I hear you breathing.', 'Come out. Or do not.', 'It is quiet. That is your fault.'],
+      temple: ['No prayers. Too late.', 'Even here.', 'I will ring the bell for you.'],
+      village: ['You lit this. You burn in it.', 'I will not be long.', 'I counted the doors. I will count you.'],
+      any: ['Again.', 'One more field.', 'Begin.', 'Do not blink.', 'Nobody walks home.', 'I brought no rope. No prisoners.'] },
+    stand: ['Come.', 'Look at me. Only me.', 'Your move. Your last.', 'Draw.', 'I can wait.', 'One breath.'],
+    start: ['You came a long way to die.', 'Leave. Or stay for good.', 'Who is first?', 'All of you, then.', 'You should have stayed on the water.', 'I know how this ends.', 'Say goodbye to each other.'],
+    more: ['More.', 'Good. I was not finished.', 'Keep coming.', 'Line up.', 'Step over your friends.'],
+    kill: ['Next.', 'Stay down.', 'One less.', 'Sleep.', 'Your turn.', 'You were warned.', 'Tell the dead I am late.', 'Nobody will sing about you.', 'Too slow.', 'Bleed quietly.'],
+    sever: ['You will not need that.', 'Leave it.', 'The rest of you, watch.', 'I will take the other one too.'],
+    streak: ['Is that all?', 'Run. It will not help.', 'I am not even tired.', 'Count them. Then count yourselves.'],
+    parry: ['Slow.', 'Too early.', 'No.', 'Again.', 'I saw that.'],
+    broken: ['Open.', 'Kneel.', 'There you are.', 'Now.'],
+    low: ['Not yet.', 'Still here.', 'You should have finished it.', 'That is all you get.'],
+    heal: ['Again, then.', 'I am not done.', 'It closes.'],
+    power: ['Dawn.', 'Stand in a line.', 'Do not move.'],
+    dread: ['Look at me.', 'Run.', 'I am what the tide left behind.', 'You are already dead.'],
+    last: ['You are alone now.', 'Only you.', 'Pick up your sword.', 'Everyone you came with is dead.', 'Beg. It changes nothing.'],
+    clear: ['Rest now.', 'The gulls will come.', 'Quiet.', 'Send more.', 'Not enough of you.', 'Walk on.'],
+    dead: ['Not… here…', 'Again… then…', 'I will… remember you.'],
     revive: ['No. Not yet.', 'I did not say you could.'],
   },
   inv: {
@@ -67,19 +68,19 @@ const B = {
   },
   who: {
     Toghan: { reply: ['Then start with me.'], mid: ['I broke stone gates with this arm!', 'Stand still, insect!', 'Drums! Let him hear his own burial!', 'You hit like rain!', 'I have eaten bigger men than you!'], me: ['You swing at where I was.', 'Louder. You will not hear me coming.', 'The bigger the tree.'], phase: ['ENOUGH! I will grind you into this beach!'], end: ['The drum… it stopped…'], after: ['The walls are still standing. You are not.'] },
-    Kagen: { reply: ['And what did you promise them?'], mid: ['Your form is beautiful. It will not help.', 'I taught boys like you. I buried them too.', 'Silver is honest, Kuga. It never asks you to die.', 'There. That is the cut that killed your father’s men.', 'You could have been free, like me.'], me: ['You were samurai once.', 'You fight like a man who wants to lose.', 'Count your silver. I will wait.'], phase: ['Fine. No more teaching.'], end: ['Good… you did not hesitate…'], after: ['I would have followed you once.'] },
+    Kagen: { reply: ['And what did you promise them?'], mid: ['Your form is beautiful. It will not help.', 'I taught boys like you. I buried them too.', 'Silver is honest, Kuga. It never asks you to die.', 'There. That is the cut that killed your father’s men.', 'You could have been free, like me.'], me: ['You were samurai once.', 'You want to lose. I will help.', 'Count your silver. I will wait.'], phase: ['Fine. No more teaching.'], end: ['Good… you did not hesitate…'], after: ['Your silver stays here.'] },
     Saran: { reply: ['Come down here and say it.'], mid: ['Too slow! The falcon has already turned!', 'I like you. It is a pity.', 'My arrows never miss twice.', 'Dance, samurai!', 'You blinked.'], me: ['Birds get tired.', 'You talk a great deal for someone bleeding.', 'I only need you to land once.'], phase: ['Now I stop playing!'], end: ['So this… is the ground…'], after: ['Fly home.'] },
-    Nayan: { reply: ['One morning is all I ever have.'], mid: ['I command the sea itself!', 'I have drowned kingdoms before breakfast!', 'How many times have you stood here? I can see it in your eyes.', 'Lightning, to me!', 'Kill me and four thousand captains take my place!'], me: ['Listen. The wind is turning.', 'You brought ships. I brought every morning I ever lost.', 'I have killed you before. You never remember.', 'Your sea is behind you. Look at it.'], phase: ['Then drown with me! ALL OF YOU, DROWN!'], end: ['The wind… whose wind is that…'], after: ['Ours.'] },
-    'Old Jinbei': { reply: ['Drink first, old man. It may be your last.'], mid: ['Hah! My knee saw that before I did.', 'You are thinking, boy. Stop that.', 'I left my cup somewhere…'], me: ['You are not drunk at all.'], end: ['Pour… one for me…'], after: ['I will leave a cup by the road.'] },
-    'Red Omine': { reply: ['It would only disappoint us both.'], mid: ['Look at the mask! Everyone looks at the mask!', 'Bigger! Swing bigger!', 'I was ugly before I wore it!'], me: ['A mask cannot bleed. You can.'], end: ['Leave it… on me…'], after: ['The mask stays with you.'] },
-    'The Silent Priest': { reply: ['Say your prayer, then.'], mid: ['One.', 'Two.', 'Five.', 'Eight.'], me: ['What happens at nine?'], end: ['…Nine.'], after: ['Now I know.'] },
-    Shiranui: { reply: ['Tomorrow smells of smoke.'], mid: ['The lantern shows me where you will be.', 'You have stood here before. So have I.', 'Water does not hurry.'], me: ['Then you know how this goes.'], end: ['The light… keep it lit…'], after: ['I will carry it a while.'] },
-    Baatar: { reply: ['The farmers are why I am here.'], mid: ['Twice I wore the belt! Twice!', 'My grandmother hits harder!', 'Yes! This! This is a fight!'], me: ['Third time, then.'], end: ['Good… good fight…'], after: ['You were worth ten of them.'] },
-    Kurobei: { reply: ['I saw you at the first.'], mid: ['Spare a coin, sir?', 'Boo.', 'You looked at the hat. They all look at the hat.'], me: ['Beggars do not have wrists like that.'], end: ['Nobody… will notice…'], after: ['I noticed.'] },
+    Nayan: { reply: ['One is enough.'], mid: ['I command the sea itself!', 'I have drowned kingdoms before breakfast!', 'How many times have you stood here? I can see it in your eyes.', 'Lightning, to me!', 'Kill me and four thousand captains take my place!'], me: ['Listen. The wind is turning.', 'You brought ships. I brought a sword.', 'I have killed you before.', 'Your sea is behind you. Look at it.'], phase: ['Then drown with me! ALL OF YOU, DROWN!'], end: ['The wind… whose wind is that…'], after: ['Ours.'] },
+    'Old Jinbei': { reply: ['Drink first, old man. It may be your last.'], mid: ['Hah! My knee saw that before I did.', 'You are thinking, boy. Stop that.', 'I left my cup somewhere…'], me: ['Put the cup down.'], end: ['Pour… one for me…'], after: ['The cup is yours.'] },
+    'Red Omine': { reply: ['You will die with it on.'], mid: ['Look at the mask! Everyone looks at the mask!', 'Bigger! Swing bigger!', 'I was ugly before I wore it!'], me: ['A mask cannot bleed. You can.'], end: ['Leave it… on me…'], after: ['The mask stays with you.'] },
+    'The Silent Priest': { reply: ['Say your prayer, then.'], mid: ['One.', 'Two.', 'Five.', 'Eight.'], me: ['Count faster.'], end: ['…Nine.'], after: ['Now I know.'] },
+    Shiranui: { reply: ['Then you know how it ends.'], mid: ['The lantern shows me where you will be.', 'You have stood here before. So have I.', 'Water does not hurry.'], me: ['Put out the light.'], end: ['The light… keep it lit…'], after: ['Dark now.'] },
+    Baatar: { reply: ['The farmers sent me.'], mid: ['Twice I wore the belt! Twice!', 'My grandmother hits harder!', 'Yes! This! This is a fight!'], me: ['Third time, then.'], end: ['Good… good fight…'], after: ['You were worth ten of them.'] },
+    Kurobei: { reply: ['I saw you at the first.'], mid: ['Spare a coin, sir?', 'Boo.', 'You looked at the hat. They all look at the hat.'], me: ['Good wrists. I will take them.'], end: ['Nobody… will notice…'], after: ['I noticed.'] },
   },
   // short talks: who speaks first, then the answer
-  duo: { inv: [['Is that all your island has?', 'It is all it needs.'], ['Name yourself, samurai!', 'You will not live to use it.'], ['We are thousands!', 'Then I will be here all morning.'], ['Surrender and serve the Khan!', 'I have a lord. He is under that hill.'], ['Look behind you. Your friends are dead.', 'I know. I buried them. Many times.'], ['Why do you smile?', 'You stepped where he stepped yesterday.'], ['Your gods have left you!', 'They left the wind.']],
-    ron: [['We are the same, you and I.', 'No. You were paid.'], ['Walk away, Kuga. Nobody would know.', 'I would.'], ['They have already won.', 'Then why are you sweating?'], ['Your father would weep to see this.', 'He would ask why you stand on that side.'], ['How much to let us pass?', 'Everything you have left.']] },
+  duo: { inv: [['Is that all your island has?', 'It is all it needs.'], ['Name yourself, samurai!', 'You will not live to use it.'], ['We are thousands!', 'Then I need a longer morning.'], ['Surrender and serve the Khan!', 'I serve the men you killed.'], ['Look behind you. Your friends are dead.', 'Yours are next.'], ['Why do you smile?', 'I know where you will fall.'], ['Your gods have left you!', 'They left me.']],
+    ron: [['We are the same, you and I.', 'No. You were paid.'], ['Walk away, Kuga. Nobody would know.', 'I would.'], ['They have already won.', 'Then why are you sweating?'], ['Your father would weep to see this.', 'He would hand me the sword.'], ['How much to let us pass?', 'Everything you have left.']] },
 };
 export const count = () => { let n = 0; const w = (o) => (typeof o === 'string' ? n++ : Object.values(o).forEach(w)); w(B); return n; };
 const bag = new Map(), pick = (L) => { if (!L?.length) return null; let b = bag.get(L); if (!b?.length) { b = L.map((_, i) => i); for (let i = b.length; i > 1;) { const j = Math.random() * i-- | 0; [b[i], b[j]] = [b[j], b[i]]; } bag.set(L, b); } return L[b.pop()]; };
@@ -105,6 +106,7 @@ export class Talk {
     else if (n === 'hit') { if (f && !f.dead && !named(f) && d.kind !== 'dot' && this.every('hit', 11) && chance(.4)) this.foe(f, 'hit', 0); }
     else if (n === 'hurt') { if (p.hp > 0 && p.hp / p.max < .34 && this.every('low', 22)) this.me('low', 2, .3); }
     else if (n === 'drink') { if (this.every('heal', 25) && chance(.5)) this.me('heal', 1); }
+    else if (n === 'stand') this.me('stand', 3, .6);
     else if (n === 'power') { if (this.every('power', 18) && chance(.6)) this.me('power', 1); }
     else if (n === 'art') { this.me('dread', 2, .7); this.foe(this.near(20), 'dread', 2, .2); this.cool.dread = F.time; }
     else if (n === 'phase') this.foe(d, 'phase', 3);
