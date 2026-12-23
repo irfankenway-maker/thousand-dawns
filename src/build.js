@@ -1,7 +1,7 @@
 // Temples, houses, ships and everything else made by hand (and by enemies).
 import * as THREE from 'three'; import { lambert } from './gfx.js'; import { lerp } from './util.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-export const solid = lambert({ side: THREE.DoubleSide }, { key: 'solid' }), glow = new THREE.MeshBasicMaterial({ vertexColors: true });
+export const solid = lambert({ side: THREE.DoubleSide }, { key: 'solid', snow: .92 }), glow = new THREE.MeshBasicMaterial({ vertexColors: true });
 const WOOD = '#6b4a35', DARK = '#3d2c24', RED = '#b83a24', PLASTER = '#e9dfcb', TILE = '#4a5560', STONE = '#8f8f88';
 export const B = {
   torii(m, s = 1, c = RED) { m.push(0, 0, 0, 0, s); for (const x of [-1, 1]) { m.post([[-.4, .25], [.25, .24], [.3, .19], [3.9, .165]].map(([y, r]) => [y, r, x * (1.75 - y * .035)]), 10, c); m.cyl(.29, .34, x * 1.75, -.05, 0, '#2c2826', 10); } m.box(4, .24, .2, 0, 3, 0, c); m.box(.32, .55, .12, 0, 3.24, .02, '#2c2826'); const bar = (w, h, d, y, col, up) => m.sheet(16, 1, (u, v, o) => { const k = u * 2 - 1; return o.set(k * w / 2, y + v * h + up * k * k, d / 2); }, col).sheet(16, 1, (u, v, o) => { const k = u * 2 - 1; return o.set(-k * w / 2, y + v * h + up * k * k, -d / 2); }, col).sheet(16, 1, (u, v, o) => { const k = u * 2 - 1; return o.set(k * w / 2, y + h + up * k * k, d / 2 - v * d); }, col).sheet(16, 1, (u, v, o) => { const k = u * 2 - 1; return o.set(k * w / 2, y + up * k * k, -d / 2 + v * d); }, col); bar(4.9, .24, .32, 3.78, c, .16); bar(5.3, .15, .46, 4.02, '#2c2826', .22); m.pop(); },

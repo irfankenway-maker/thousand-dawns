@@ -1,9 +1,9 @@
 // The road, the blessings you find on it, what the shrine teaches, and everything you can wear.
 export const ACTS = [
-  { n: 'I', name: 'The Landing', line: 'They burned the beach first, so nobody could pretend.', places: ['shore', 'river', 'plain'], boss: 'toghan', at: ['village', 'night'], pool: ['sword', 'sword', 'spear', 'shield', 'archer', 'ronin'] },
-  { n: 'II', name: 'The Red Road', line: 'Some of the men on this road were ours, once.', places: ['lilies', 'bamboo', 'paddies'], boss: 'kagen', at: ['temple', 'dusk'], pool: ['ronin', 'ronin', 'lancer', 'hunter', 'sword', 'shield', 'breaker', 'brute'] },
-  { n: 'III', name: 'The White Road', line: 'Above the snow line, even an army whispers.', places: ['temple', 'pass', 'plain'], boss: 'saran', at: ['pass', 'night'], pool: ['sword', 'spear', 'shield', 'brute', 'archer', 'bomber', 'twin', 'lancer', 'hunter'] },
-  { n: 'IV', name: 'The Divine Wind', line: 'The sea is turning grey. Hold until it breaks.', places: ['camp', 'shore', 'village'], boss: 'nayan', at: ['deck', 'storm'], pool: ['sword', 'shield', 'spear', 'brute', 'bomber', 'archer', 'twin', 'breaker', 'ronin', 'lancer'] },
+  { n: 'I', name: 'The Landing', line: 'They burned the beach first, so nobody could pretend.', places: ['shore', 'harbor', 'river', 'tea', 'plain', 'wisteria'], boss: 'toghan', at: [['village', 'night'], ['harbor', 'night']], pool: ['sword', 'sword', 'spear', 'shield', 'archer', 'ronin'] },
+  { n: 'II', name: 'The Red Road', line: 'Some of the men on this road were ours, once.', places: ['lilies', 'bamboo', 'paddies', 'cedars', 'town', 'falls'], boss: 'kagen', at: [['temple', 'dusk'], ['wisteria', 'dusk'], ['graves', 'red']], pool: ['ronin', 'ronin', 'lancer', 'hunter', 'sword', 'shield', 'breaker', 'brute'] },
+  { n: 'III', name: 'The White Road', line: 'Above the snow line, even an army whispers.', places: ['temple', 'pass', 'lake', 'bridge', 'graves', 'falls'], boss: 'saran', at: [['pass', 'night'], ['lake', 'night'], ['bridge', 'snow']], pool: ['sword', 'spear', 'shield', 'brute', 'archer', 'bomber', 'twin', 'lancer', 'hunter'] },
+  { n: 'IV', name: 'The Divine Wind', line: 'The sea is turning grey. Hold until it breaks.', places: ['camp', 'castle', 'village', 'ash', 'town', 'harbor'], boss: 'nayan', at: [['deck', 'storm']], pool: ['sword', 'shield', 'spear', 'brute', 'bomber', 'archer', 'twin', 'breaker', 'ronin', 'lancer'] },
 ];
 export const COST = { sword: 1, spear: 1.1, shield: 1.4, archer: 1, bomber: 1.2, ronin: 1.4, lancer: 1.6, hunter: 1.2, brute: 2.4, breaker: 2.6, twin: 3 };
 export const LEGS = 4, STAGES = ACTS.length * LEGS; // three fights and a general in each act. Past the last one the road starts over, harder

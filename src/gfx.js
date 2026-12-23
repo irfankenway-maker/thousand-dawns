@@ -7,7 +7,7 @@ const noiseTex = (() => { const N = 256, d = new Uint8Array(N * N * 4); for (let
 const c = (h) => new THREE.Color(h);
 export const U = {
   uTime: { value: 0 }, uNoise: { value: noiseTex }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: c('#fff') }, uFogCol: { value: c('#aab') }, uFogSun: { value: c('#fda') }, uFog: { value: new THREE.Vector4(.008, .06, .4, 0) },
-  uZen: { value: c('#357') }, uHor: { value: c('#acd') }, uCloud: { value: c('#fff') }, uCloudD: { value: c('#889') }, uSky: { value: new THREE.Vector4(.5, 0, 0, 1) }, uWind: { value: new THREE.Vector4(1, .3, 1, 0) }, uHero: { value: new THREE.Vector3() }, uShade: { value: .4 }, uRim: { value: c('#abc') }, uFlash: { value: 0 },
+  uZen: { value: c('#357') }, uHor: { value: c('#acd') }, uCloud: { value: c('#fff') }, uCloudD: { value: c('#889') }, uSky: { value: new THREE.Vector4(.5, 0, 0, 1) }, uWind: { value: new THREE.Vector4(1, .3, 1, 0) }, uHero: { value: new THREE.Vector3() }, uShade: { value: .4 }, uRim: { value: c('#abc') }, uSnow: { value: 0 }, uWet: { value: 0 }, uFlash: { value: 0 },
 };
 export const SKY = `
 uniform float uTime; uniform sampler2D uNoise; uniform vec3 uSun, uSunCol, uFogCol, uFogSun, uZen, uHor, uCloud, uCloudD; uniform vec4 uFog, uSky; uniform float uFlash;
@@ -33,7 +33,8 @@ vec3 gust(vec3 w) { float n = texture2D(uNoise, w.xz * .018 - uWind.xy * uTime *
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${o.vert || ''}`)
       .replace('#include <project_vertex>', `${o.late || ''}\nvec4 wpp = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nwpp = instanceMatrix * wpp;\n#endif\nwpp = modelMatrix * wpp; ${o.world || ''} vWP = wpp.xyz; vec4 mvPosition = viewMatrix * wpp; gl_Position = projectionMatrix * mvPosition;`)
       .replace('#include <worldpos_vertex>', '#if defined( USE_ENVMAP ) || defined( DISTANCE ) || defined ( USE_SHADOWMAP ) || defined ( USE_TRANSMISSION ) || NUM_SPOT_LIGHT_COORDS > 0\nvec4 worldPosition = vec4(vWP, 1.);\n#endif');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP; ${SKY}${AIR}\nuniform float uShade; uniform vec3 uRim; ${o.fpars || ''}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP; ${SKY}${AIR}\nuniform float uShade, uSnow, uWet; uniform vec3 uRim; ${o.fpars || ''}`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${o.snow ? `if (uSnow > 0.) { vec3 sn = inverseTransformDirection(normal, viewMatrix); float k = smoothstep(.25, .7, sn.y + (texture2D(uNoise, vWP.xz * .11).g - .5) * .5) * uSnow * ${o.snow.toFixed(2)}; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.78, .84, .94), k); } diffuseColor.rgb *= 1. - uWet * .3;` : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${o.color || ''}`).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${o.rough || ''}`).replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>\n${o.metal || ''}`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${o.emit || ''}`)
       .replace('#include <opaque_fragment>', `float cs = smoothstep(.32, .68, texture2D(uNoise, vWP.xz * .0065 + uTime * .006 * vec2(1., .4)).r); outgoingLight *= mix(1. - uShade, 1.08, cs); ${o.lit || ''}
 ${o.rim ? `{ vec3 vd = normalize(cameraPosition - vWP); vec3 wn = inverseTransformDirection(normal, viewMatrix); float r = pow(1. - max(dot(vd, wn), 0.), 3.); outgoingLight += r * uRim * ${o.rim.toFixed(2)} * (.45 + .55 * max(wn.y, 0.)) * (.4 + diffuseColor.rgb); outgoingLight += pow(max(dot(-vd, uSun), 0.), 4.) * r * uSunCol * ${(o.rim * .5).toFixed(2)}; }` : ''}
