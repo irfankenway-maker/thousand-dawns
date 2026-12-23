@@ -70,7 +70,7 @@ export class Rig {
   }
   // take something off. Returns the piece, already flying
   sever(what, scene, dir, push = 1) {
-    const S = CUTS[what]; if (S.set.some((b) => this.gone?.[b] !== undefined)) return null; const M = this.world, off = {}; const cap = (rig) => { const c = new Cap(S, scene); rig.caps.push(c); return c; };
+    const S = CUTS[what]; if (!this.world || S.set.some((b) => this.gone?.[b] !== undefined)) return null; const M = this.world, off = {}; const cap = (rig) => { const c = new Cap(S, scene); rig.caps.push(c); return c; };
     if (what === 'waist') { const r = new Rig(this.mesh.geometry, this.mesh.material, { stance: this.stance, reach: this.reach, off: this.keepOff }); for (let k = 0; k < NC; k++) { r.pose[k] = this.pose[k]; r.out[k] = this.out[k]; } r.wind = this.wind; r.tail = this.tail; this.wind = null; this.tail = this.chain(2, .2); r.gone = { ...this.gone }; for (const b of LOWER) r.gone[b] = Z.CHEST; this.gone = { ...this.gone }; for (let b = 0; b < NB; b++) if (!LOWER.includes(b)) this.gone[b] = Z.CHEST; for (const c of this.caps) r.caps.push(c); this.caps = []; cap(this); const c = cap(r); c.flip = 1; r.play('top', { fade: .02 }); r.mesh.matrixAutoUpdate = false; scene.add(r.mesh); return new Half(r, M, dir, push, scene); }
     const p = new Part(this, S, scene, dir, push); this.gone = { ...this.gone }; for (const b of S.set) this.gone[b] = S.at; cap(this); return p;
   }
