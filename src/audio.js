@@ -8,8 +8,8 @@ export function startAudio() {
   const loop = (type, f, q) => { const n = ac.createBufferSource(); n.buffer = noise; n.loop = true; const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; const g = ac.createGain(); g.gain.value = 0; n.connect(b).connect(g).connect(sfx); n.start(0, Math.random()); return { g, b }; }; wind = loop('bandpass', 380, .7); rainN = loop('highpass', 3200, .3); crowd = [loop('bandpass', 430, 1.6), loop('bandpass', 980, 2.2)]; applyPrefs(); if (want) music(want);
 }
 // Waking a sleeping Deck leaves the old sound output broken: it hisses. So everything is thrown away and built again, and the song goes on from where it was
-let url = null, at0 = 0, wt = 0, wokeAt = -1e9; export let builds = 0;
-export function rebuild() { if (!ac) return; const old = ac, o = song; if (o) { at0 = o.el.currentTime; clearTimeout(o.stop); o.el.pause(); o.el.removeAttribute('src'); o.el.load(); } tune?.stop(); tune = song = wind = rainN = crowd = dk = null; dkOn = false; ac = null; for (const k in outs) delete outs[k]; last = {}; old.close().catch(() => {}); builds++; startAudio(); }
+let at0 = 0, wt = 0, wokeAt = -1e9; export let builds = 0;
+export function rebuild() { if (!ac) return; const old = ac, o = song; if (o) { at0 = o.on === o.n ? o.el.currentTime : 0; clearTimeout(o.stop); o.el.pause(); o.el.removeAttribute('src'); o.el.load(); } tune?.stop(); tune = song = wind = rainN = crowd = dk = null; dkOn = false; ac = null; for (const k in outs) delete outs[k]; last = {}; old.close().catch(() => {}); builds++; startAudio(); }
 export function woke() { if (!ac) return; wokeAt = performance.now(); try { master.disconnect(); } catch {} song?.el.pause(); clearTimeout(wt); wt = setTimeout(rebuild, 1400); } // silence at once; the speakers need a moment
 export const moved = () => { if (performance.now() - wokeAt < 30000) { clearTimeout(wt); wt = setTimeout(rebuild, 900); } };
 // Dread: the song steps back and something low takes its place, until he is hit or the mode ends
@@ -21,13 +21,38 @@ export const suspend = () => { song?.el.pause(); ac?.suspend(); }, resume = () =
 export function air(w, rain, t) { if (!wind) return; wind.g.gain.setTargetAtTime(.02 + w * .045 * (1 + .6 * Math.sin(t * .4) * Math.sin(t * .17)), now(), .4); wind.b.frequency.setTargetAtTime(300 + 170 * Math.sin(t * .23) + w * 60, now(), .5); rainN.g.gain.setTargetAtTime(rain ? .075 : 0, now(), .8); }
 // the battle beyond the field: a moving roar of men, steel far off, and now and then a blast
 export function war(k) { if (!crowd) return; const t = now(), sw = .6 + .4 * Math.sin(t * .31) * Math.sin(t * .83); crowd[0].g.gain.setTargetAtTime(.075 * k * sw, t, .5); crowd[1].g.gain.setTargetAtTime(.04 * k * (1.2 - sw), t, .4); crowd[0].b.frequency.setTargetAtTime(R(360, 520), t, .3); crowd[1].b.frequency.setTargetAtTime(R(820, 1150), t, .3); if (Math.random() < .55) play('farSteel', k); if ((far -= .5) < 0) { far = R(3.5, 9); play(Math.random() < .6 ? 'farBoom' : 'farDrum', k); } }
-const quiet = (t) => t < 41 || (t > 209 && t < 243) || t > 277; export const fighting = () => { if (song && !song.el.paused && quiet(song.el.currentTime) && now() - (song.sk ?? 0) > 2) seek(135); }; // stay with the loud part while swords are out
 export function dull(on) { if (mus) mus.gain.setTargetAtTime(prefs.music ? (on ? .3 : .62) : 0, now(), on ? .05 : .4); } // music steps back in slow motion
-// ---- the soundtrack: streamed, and it carries on where it left off
-async function theSong() { if (!song) { const mine = ac; if (!url) { const r = await fetch('/audio/sails.ogg').catch(() => null); if (!r?.ok) return; const b = await r.blob(); url ??= URL.createObjectURL(b); } if (ac !== mine) return; if (!song) { const el = new Audio(url), g = ac.createGain(); g.gain.value = 0; ac.createMediaElementSource(el).connect(g).connect(mus); el.loop = true; if (at0) { el.currentTime = at0; at0 = 0; } song = { el, g }; } } if (want !== 'dawns') return; clearTimeout(song.stop); await song.el.play().catch(() => {}); song.g.gain.cancelScheduledValues(now()); song.g.gain.setTargetAtTime(1, now(), .5); }
-export const songAt = () => song && { t: song.el.currentTime, len: song.el.duration, on: !song.el.paused };
-export function seek(t) { if (!song) return; song.sk = now(); const g = song.g.gain; g.cancelScheduledValues(now()); g.setTargetAtTime(0, now(), .12); setTimeout(() => { try { song.el.currentTime = t; } catch {} g.setTargetAtTime(1, now(), .15); }, 380); }
-export function music(name) { want = name; if (!ac) return; if (name === 'dawns') { tune?.stop(); tune = null; theSong(); } else { if (song) { song.g.gain.cancelScheduledValues(now()); song.g.gain.setTargetAtTime(0, now(), .6); clearTimeout(song.stop); song.stop = setTimeout(() => want !== 'dawns' && song.el.pause(), 2500); } if (name === 'hill' && !tune) tune = hill(); if (!name) { tune?.stop(); tune = null; } } }
+// ---- the soundtrack: two battle songs that take turns, streamed, carrying on where they left off.
+// Times in seconds. `hush`: quiet parts [from, to, where the loud part to jump to begins], skipped while swords are out
+const SONGS = [
+  { file: 'sails', calm: 2, duel: 44, boss: 135, hush: [[0, 41, 135], [209, 243, 135], [277, 999, 135]] }, // Ten Thousand Sails
+  { file: 'dawn', calm: 0, duel: 65.5, boss: 212, hush: [[0, 65, 96], [171, 183, 212], [270, 999, 96]] }, // The Last Red Dawn
+];
+const urls = []; let pick = 0; // which song is on
+const fetchSong = (n) => (urls[n] ??= fetch(`/audio/${SONGS[n].file}.ogg`).then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => URL.createObjectURL(b)).catch(() => { urls[n] = null; return null; }));
+async function theSong() {
+  if (!song) {
+    const mine = ac; let n = pick, u = await fetchSong(n); if (!u) u = await fetchSong(n = 1 - n); if (!u || ac !== mine) return;
+    if (!song) { const el = new Audio(u), g = ac.createGain(); g.gain.value = 0; ac.createMediaElementSource(el).connect(g).connect(mus); el.loop = true; el.currentTime = at0 && n === pick ? at0 : SONGS[n].calm; at0 = 0; song = { el, g, n, on: n }; pick = n; }
+  }
+  if (want !== 'dawns') return; clearTimeout(song.stop); await song?.el.play().catch(() => {}); if (!song || want !== 'dawns') return; if (song.on === song.n) { song.g.gain.cancelScheduledValues(now()); song.g.gain.setTargetAtTime(1, now(), .5); } fetchSong(1 - song.n);
+}
+export const songAt = () => song && { n: song.on, t: song.el.currentTime, len: song.el.duration, on: !song.el.paused };
+// fade out, move (to another song if need be, in the same player, since phones only let that one start by itself), fade in
+function move(n, t, u) {
+  const s = song, g = s.g.gain, swap = n !== s.on, job = (s.job = {}); s.sk = now(); s.n = pick = n; g.cancelScheduledValues(now()); g.setTargetAtTime(0, now(), swap ? .3 : .12);
+  setTimeout(() => { if (song !== s || s.job !== job) return; const was = !s.el.paused; try { if (swap) { s.el.src = u; s.on = n; } s.el.currentTime = t; } catch {} if (want !== 'dawns') return; if (was) s.el.play().catch(() => {}); g.cancelScheduledValues(now()); g.setTargetAtTime(1, now(), swap ? .4 : .15); }, swap ? 1100 : 380);
+}
+const to = (n, t) => { const s = song; if (n === s.on) move(n, t); else fetchSong(n).then((u) => { if (song !== s || s.ask !== n) return; if (u) move(n, t, u); else if (s.n === s.on) move(s.on, SONGS[s.on].calm); }); };
+export function seek(cue) { if (song) { const n = song.ask = song.n; to(n, SONGS[n][cue]); } } // 'calm', 'duel' or 'boss'
+export function nextSong() { if (song) { const n = song.ask = 1 - song.n; to(n, SONGS[n].calm); } else pick = 1 - pick; }
+export function fighting() { if (!song || song.el.paused || song.on !== song.n || now() - (song.sk ?? 0) < 2) return; const t = song.el.currentTime, h = SONGS[song.on].hush.find((h) => t >= h[0] && t < h[1]); if (h) move(song.on, h[2]); }
+export function music(name, n) {
+  want = name; if (name === 'dawns' && n !== undefined) { if (!song) pick = n; else if (song.n !== n) nextSong(); } if (!ac) return;
+  if (name === 'dawns') { tune?.stop(); tune = null; theSong(); return; }
+  if (song) { const s = song; s.g.gain.cancelScheduledValues(now()); s.g.gain.setTargetAtTime(0, now(), .6); clearTimeout(s.stop); s.stop = setTimeout(() => want !== 'dawns' && s.el.pause(), 2500); }
+  if (name === 'hill' && !tune) tune = hill(); if (!name) { tune?.stop(); tune = null; }
+}
 // menu music: a short quiet piece, decoded so that it loops without a gap
 let calm = null; function hill() { const mine = ac, g = ac.createGain(); let n = null, on = true; g.gain.value = 0; g.connect(mus); (calm ??= fetch('/audio/menu.ogg').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))).then((b) => mine.decodeAudioData(b.slice(0))).then((b) => { if (!on || ac !== mine) return; n = mine.createBufferSource(); n.buffer = b; n.loop = true; n.connect(g); n.start(); g.gain.setTargetAtTime(1.6, now(), 1.1); }).catch(() => { calm = null; }); return { stop() { on = false; g.gain.setTargetAtTime(0, mine.currentTime, .5); setTimeout(() => { try { n?.stop(); } catch {} g.disconnect(); }, 3500); }, playing: () => !!n }; }
 export const menuOn = () => !!tune?.playing();
