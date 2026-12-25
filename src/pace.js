@@ -9,10 +9,10 @@
 const mean = (l) => l.reduce((a, b) => a + b, 0) / l.length, near = (list) => { const s = [...list].sort((a, b) => a - b), mid = s[s.length >> 1]; return mean(s.filter((x) => x < mid * 2.6)); };
 const push = (list, v, n) => { list.push(v); if (list.length > n) list.shift(); };
 export class Clock {
-  constructor() { this.panel = this.lim = this.beat = this.due = 0; this.long = false; this.work = this.tick = this.nt = this.owe = this.dry = this.paid = this.hot = 0; this.again = 1500; this.vain = 4000; this.retry = 0; this.late = []; this.limit = 0; this.raw = []; this.last = this.shown = 0; this.gaps = []; this.debt = 0; this.look(); }
+  constructor() { this.panel = this.lim = this.beat = this.due = 0; this.long = false; this.drew = this.came = this.cpu = this.lag = this.peak = this.work = this.tick = this.nt = this.owe = this.dry = this.paid = this.hot = 0; this.again = 120; this.vain = 4000; this.retry = 0; this.late = []; this.done = []; this.heard = 0; this.limit = 0; this.raw = []; this.last = this.shown = 0; this.gaps = []; this.debt = 0; this.look(); }
   look() { if (this.capped) this.gaps = []; this.capped = false; this.free = []; this.held = this.known = false; this.every = 1; this.seen = 0; this.r = 0; } // draw every refresh for a moment and see how fast they really come
   set(fps) { if (fps === this.limit) return; this.limit = fps; this.look(); }
-  told({ hz = 0, limit = 0 } = {}) { hz = hz > 20 && hz < 400 ? hz : 0; if (hz === this.panel && limit === this.lim) return; this.panel = hz; this.lim = limit; this.tick = this.dry = this.retry = 0; this.again = 1500; this.vain = 4000; this.look(); } // the screen's real rate and the limiter's number, from outside the browser
+  told({ hz = 0, limit = 0 } = {}) { hz = hz > 20 && hz < 400 ? hz : 0; if (hz === this.panel && limit === this.lim) return; this.panel = hz; this.lim = limit; this.tick = this.dry = this.retry = 0; this.again = 120; this.vain = 4000; this.lag = this.peak = this.owe = 0; this.done = []; this.look(); } // the screen's real rate and the limiter's number, from outside the browser
   // the pace of the screen when it is slower than the browser's ticks, ms, or 0
   slower() { if (!this.panel) return 0; if (this.capped) return 1000 / this.lim; const s = 1000 / this.panel; return s > (this.tick || this.refresh) * 1.03 ? s : 0; }
   get refresh() { if (this.raw.length < 12) return 1000 / 60; const s = [...this.raw].sort((a, b) => a - b), q = s[s.length >> 2]; return mean(s.filter((x) => x > q * .6 && x < q * 1.4)); } // one screen refresh, ms
@@ -20,25 +20,30 @@ export class Clock {
   shows(fps) { if (this.panel) { const r = this.slower() || this.refresh; return Math.round(Math.min(fps, 1000 / r / this.fit(fps, r))); } const n = this.known && fps === this.limit ? this.every : this.fit(fps), r = this.known && fps === this.limit && !this.held ? Math.min(fps, 1000 / near(this.free)) : 1000 / this.refresh / n; return Math.round(Math.min(fps, r)); } // what a limit gives on this screen
   get goal() { return this.beat || this.own; }
   get own() { return this.held ? this.every * this.r : this.limit ? 1000 / this.limit : 0; } // ms between pictures that the limit asks for
-  // is this one of the pictures to leave out? B: ms a picture has; full: at a slower rate than the screen's the row empties by itself
+  // A finished picture that has to wait for the screen is seen late, and a row of them never gets shorter by itself: 50 ms of delay for good after one busy moment.
+  // Is this one of the pictures to leave out? chips: ms the graphics chip needed for each picture done since the last refresh, B: ms there are for one. full: whether the row stays (at a slower rate than the screen's it empties by itself).
+  // While the chip is behind, the screen repeats a picture and the game draws on: each repeat is one more picture in the row. When the chip has caught up they are left out.
   drain(t, B, full) {
-    if (this.work > B * .97) { this.hot = t; this.owe = full ? 2 : 0; } else if (!this.owe && t > this.retry && this.late.length === 3 && t - this.late[0] < 320) { this.owe = 1; this.vain = t - this.retry < 30000 ? Math.min(120000, this.vain * 2) : 4000; this.retry = t + this.vain; }
-    if (!this.owe || t - this.hot <= 150 || t - this.paid <= 65 || (this.owe === 2 && this.work > B * .8 && t <= this.dry && t - this.hot < 1500)) return false; // waits between tries only while the graphics hover around what fits
-    if (this.owe-- === 2) this.again = t - this.dry < 6000 ? Math.min(60000, this.again * 2) : 1500; else this.dry = t + this.again; this.paid = t; this.late = []; return true;
+    const chips = this.done; this.done = [];
+    if (this.cpu > B * .97) { if (full) this.owe = Math.max(this.owe, 1); this.hot = t; return false; } // the game itself held this refresh up
+    for (const ms of chips) { this.lag = Math.min(this.lag + ms - B, B * 2.6); if (this.lag > .5) { this.peak = Math.max(this.peak, this.lag); this.hot = t; } else { this.lag = 0; if (this.peak > B * .35 && full) this.owe = Math.max(this.owe, Math.min(3, Math.round(this.peak / B + .5))); this.peak = 0; } }
+    if (!this.owe && t > this.retry && this.late.length === 3 && t - this.late[0] < 320) { this.owe = 1; this.vain = t - this.retry < 30000 ? Math.min(120000, this.vain * 2) : 2000; this.retry = t + this.vain; }
+    if (!this.owe || this.lag || t - this.hot < this.again || t - this.paid <= 65) return false;
+    if (!this.paying) this.again = t - this.paid < 2000 ? Math.min(1500, this.again * 2) : 120; this.paying = --this.owe; this.paid = t; this.late = []; return true;
   }
-  // called on every refresh; returns the seconds to move on, or 0 to leave this refresh out
-  next(t) {
+  // Called on every refresh with the browser's time of it. That is always a whole beat of the browser, also for a refresh that came late, so `behind` says how many ms later it really came. `chips`: see drain. Returns the seconds to move on, or 0 to leave this refresh out
+  next(t, behind = 0, fresh = []) {
+    const beat = this.tick || this.refresh, idle = this.cpu < .8 * beat; if (behind < .4 * beat || behind > 1e4) behind = 0; // a little lateness is only the wobble of a busy page
+    const came = t + behind, since = came - this.came, c = idle ? t : came; this.came = came; for (const ms of fresh) push(this.done, ms, 24); if (fresh.length) this.heard = t; else if (this.lag && t - this.heard > 1000) this.lag = this.peak = 0;
     const d = t - this.last; this.last = t; if (d <= 0) return 0; if (d < 120) push(this.raw, d, 90);
     if (this.panel && this.raw.length >= 30 && ++this.nt % 15 === 0) this.tick = Math.min(this.tick || 99, this.refresh); // the browser's own ticks: the fastest seen, because a limiter holds them back too
     const S = this.raw.length < 12 ? 0 : this.slower(), B = S ? S * this.fit(this.limit, S) : 0; if (B !== this.beat) { this.beat = B; this.due = t; if (B) { if (this.begun) this.owe = 2; else { this.begun = true; this.due = t + S * 2.6; } } this.late = []; this.gaps = []; this.debt = 0; } // begins with a breath, so that the pictures already waiting get shown
     if (this.lim && !this.capped && this.lim < this.panel * .97 && this.gaps.length === 24 && Math.abs(near(this.gaps) * this.lim / 1000 - 1) < .04) this.capped = true; // the limiter's number can be an old one, so it counts once pictures really come at that rate
-    if (B) { const r = this.tick || this.refresh; if (t - this.due > B * 1.5) this.due = t; if (t < this.due - r / 2) return 0;
-      // A busy moment, however short, leaves finished pictures waiting in a row, and the row never gets shorter by itself: 50 ms of delay for good. When the row is full
-      // the browser holds its ticks back. So two pictures are left out after a heavy moment, a little apart, and one when the ticks alone tell. If that keeps coming back the wait before the next try doubles.
-      if (d > r * 1.6 && d < 120) push(this.late, t, 3);
+    if (B) { const r = this.tick || this.refresh; if (c - this.due > r * .52) this.due = c - r * .5; if (c < this.due - r / 2) return 0; // a picture that came late is not made up for: the next ones would only stand in the row
+      if (since > (r + S) / 2 && since < S * 1.5 && idle) push(this.late, t, 3);
       if (this.drain(t, B, B < S * 1.5)) { this.due += B; return 0; }
       this.due += B * (B < S * 1.5 ? 1.0012 : 1); } // a touch slower than the screen, so that pictures never queue up
-    else if (this.panel && this.raw.length >= 12) { this.r = this.tick || this.refresh; const n = this.fit(this.limit, this.r); this.known = true; this.held = n > 1; if (n !== this.every) { this.every = n; this.gaps = []; this.debt = 0; } if (n > 1 && t - this.shown < (n - .5) * this.r) return 0; if (n === 1 && this.drain(t, this.r, true)) return 0; }
+    else if (this.panel && this.raw.length >= 12) { this.r = this.tick || this.refresh; const n = this.fit(this.limit, this.r); this.known = true; this.held = n > 1; if (n !== this.every) { this.every = n; this.gaps = []; this.debt = 0; } if (n > 1 && t - this.shown < (n - .5) * this.r) return 0; if (n === 1 && behind > 2.5 && behind < 60 && idle) push(this.late, t, 3); if (n === 1 && (c - this.drew < this.r * .85 || this.drain(t, this.r, true))) return 0; /* after a busy moment the browser calls twice in a row, which is one picture too many */ this.drew = c; }
     else if (this.limit) {
       if (!this.held) {
         if (d < 120) push(this.free, d, 45);
