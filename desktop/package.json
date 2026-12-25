@@ -1,7 +1,7 @@
 {
   "name": "thousand-dawns-desktop",
   "productName": "A Thousand Dawns",
-  "version": "1.9.3",
+  "version": "1.9.4",
   "description": "A Thousand Dawns for Steam Deck and Linux",
   "homepage": "https://thousand-dawns-self.vercel.app",
   "author": "A Thousand Dawns",
@@ -16,7 +16,7 @@
     "appId": "app.thousanddawns.game",
     "artifactName": "ThousandDawns-SteamDeck.AppImage",
     "directories": { "output": "out" },
-    "files": ["main.cjs", "update.cjs", "art.cjs", "art/**", "game/**/*", "!game/sw.js"],
+    "files": ["main.cjs", "update.cjs", "art.cjs", "screen.cjs", "art/**", "game/**/*", "!game/sw.js"],
     "electronLanguages": ["en-US"],
     "compression": "normal",
     "publish": null,

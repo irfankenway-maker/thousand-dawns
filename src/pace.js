@@ -2,24 +2,39 @@
 // 1. The limit counts whole screen refreshes, so every picture stays up equally long. 60 does not fit into 90, so there it shows 45.
 // 2. The time step is the recent average with a small correction. Behind an outside limiter the browser's times jump (11, 22, 11 ms) although
 //    the pictures come evenly; moving by those raw times is what shakes.
+//    With its limiter at 60 the OLED Deck turns the screen itself down to 60, but the browser goes on ticking at 90. Counting ticks then gives 45 pictures on a
+//    60 Hz screen, and drawing every tick makes a queue of waiting pictures, so every button feels late. The Deck app reads the screen's real rate
+//    (desktop/screen.cjs, `told`) and pictures are drawn on that beat, each on the nearest tick.
 // 3. Picture quality only drops when that really makes frames faster. A frame rate held back from outside is taken as it is.
 const mean = (l) => l.reduce((a, b) => a + b, 0) / l.length, near = (list) => { const s = [...list].sort((a, b) => a - b), mid = s[s.length >> 1]; return mean(s.filter((x) => x < mid * 2.6)); };
 const push = (list, v, n) => { list.push(v); if (list.length > n) list.shift(); };
 export class Clock {
-  constructor() { this.limit = 0; this.raw = []; this.last = this.shown = 0; this.gaps = []; this.debt = 0; this.look(); }
-  look() { this.free = []; this.held = this.known = false; this.every = 1; this.seen = 0; this.r = 0; } // draw every refresh for a moment and see how fast they really come
+  constructor() { this.panel = this.lim = this.beat = this.due = 0; this.long = false; this.work = this.tick = this.nt = this.owe = 0; this.late = []; this.limit = 0; this.raw = []; this.last = this.shown = 0; this.gaps = []; this.debt = 0; this.look(); }
+  look() { if (this.capped) this.gaps = []; this.capped = false; this.free = []; this.held = this.known = false; this.every = 1; this.seen = 0; this.r = 0; } // draw every refresh for a moment and see how fast they really come
   set(fps) { if (fps === this.limit) return; this.limit = fps; this.look(); }
+  told({ hz = 0, limit = 0 } = {}) { hz = hz > 20 && hz < 400 ? hz : 0; if (hz === this.panel && limit === this.lim) return; this.panel = hz; this.lim = limit; this.tick = 0; this.look(); } // the screen's real rate and the limiter's number, from outside the browser
+  // the pace of the screen when it is slower than the browser's ticks, ms, or 0
+  slower() { if (!this.panel) return 0; if (this.capped) return 1000 / this.lim; const s = 1000 / this.panel; return s > (this.tick || this.refresh) * 1.03 ? s : 0; }
   get refresh() { if (this.raw.length < 12) return 1000 / 60; const s = [...this.raw].sort((a, b) => a - b), q = s[s.length >> 2]; return mean(s.filter((x) => x > q * .6 && x < q * 1.4)); } // one screen refresh, ms
-  fit(fps = this.limit) { return fps ? Math.max(1, Math.ceil(1000 / fps / this.refresh * .94)) : 1; }
-  shows(fps) { const n = this.known && fps === this.limit ? this.every : this.fit(fps), r = this.known && fps === this.limit && !this.held ? Math.min(fps, 1000 / near(this.free)) : 1000 / this.refresh / n; return Math.round(Math.min(fps, r)); } // what a limit gives on this screen
-  get goal() { return this.held ? this.every * this.r : this.limit ? 1000 / this.limit : 0; } // ms between pictures that the limit asks for
+  fit(fps = this.limit, r = this.slower() || this.refresh) { return fps ? Math.max(1, Math.ceil(1000 / fps / r * .94)) : 1; }
+  shows(fps) { if (this.panel) { const r = this.slower() || this.refresh; return Math.round(Math.min(fps, 1000 / r / this.fit(fps, r))); } const n = this.known && fps === this.limit ? this.every : this.fit(fps), r = this.known && fps === this.limit && !this.held ? Math.min(fps, 1000 / near(this.free)) : 1000 / this.refresh / n; return Math.round(Math.min(fps, r)); } // what a limit gives on this screen
+  get goal() { return this.beat || this.own; }
+  get own() { return this.held ? this.every * this.r : this.limit ? 1000 / this.limit : 0; } // ms between pictures that the limit asks for
   // called on every refresh; returns the seconds to move on, or 0 to leave this refresh out
   next(t) {
     const d = t - this.last; this.last = t; if (d <= 0) return 0; if (d < 120) push(this.raw, d, 90);
-    if (this.limit) {
+    if (this.panel && this.raw.length >= 30 && ++this.nt % 15 === 0) this.tick = Math.min(this.tick || 99, this.refresh); // the browser's own ticks: the fastest seen, because a limiter holds them back too
+    const S = this.raw.length < 12 ? 0 : this.slower(), B = S ? S * this.fit(this.limit, S) : 0; if (B !== this.beat) { this.beat = B; this.due = t; if (B) { if (this.begun) this.owe = 2; else { this.begun = true; this.due = t + S * 2.6; } } this.late = []; this.gaps = []; this.debt = 0; } // begins with a breath, so that the pictures already waiting get shown
+    if (this.lim && !this.capped && this.lim < this.panel * .97 && this.gaps.length === 24 && Math.abs(near(this.gaps) * this.lim / 1000 - 1) < .04) this.capped = true; // the limiter's number can be an old one, so it counts once pictures really come at that rate
+    if (B) { const r = this.tick || this.refresh; if (t - this.due > B * 1.5) this.due = t; if (t < this.due - r / 2) return 0;
+      if (this.work > B * .97) this.owe = 2; else if (this.owe && this.work < B * .8 && !(t - this.paid < 400)) { this.owe--; this.paid = t; this.due += B; return 0; } // a heavy moment leaves pictures waiting too
+      if (d > r * 1.6) push(this.late, t, 4); if (this.late.length === 4 && t - this.late[0] < 400 && this.work && this.work < B * .7 && !(t - this.dry < 5000)) { this.dry = t; this.late = []; this.due += B; return 0; } // ticks held back although the work is short: the queue is full, one picture less empties it
+      this.due += B * (B < S * 1.5 ? 1.0012 : 1); } // a touch slower than the screen, so that pictures never queue up
+    else if (this.panel && this.raw.length >= 12) { this.r = this.tick || this.refresh; const n = this.fit(this.limit, this.r); this.known = true; this.held = n > 1; if (n !== this.every) { this.every = n; this.gaps = []; this.debt = 0; } if (n > 1 && t - this.shown < (n - .5) * this.r) return 0; }
+    else if (this.limit) {
       if (!this.held) {
         if (d < 120) push(this.free, d, 45);
-        if (this.free.length >= 14 && near(this.known ? this.free : this.free.slice(3)) < 1000 / this.limit * .94) { this.held = this.known = true; this.r = this.refresh; this.every = this.fit(); this.gaps = []; this.debt = 0; } else if (this.free.length >= 14) this.known = true;
+        const L = this.long ? 45 : 14; if (this.free.length >= L && near(this.known ? this.free : this.free.slice(this.long ? 20 : 3)) < 1000 / this.limit * .94) { this.held = this.known = true; this.r = this.refresh; this.every = this.fit(); this.gaps = []; this.debt = 0; } else if (this.free.length >= L) this.known = true;
       } else if (++this.seen >= 45) { this.seen = 0; this.r = this.refresh; const n = this.fit(); if (n !== this.every) { this.every = n; this.gaps = []; this.debt = 0; } }
       if (this.held && t - this.shown < (this.every - .5) * this.r) return 0;
     }
@@ -39,7 +54,7 @@ export class Judge {
   // returns null, or { scale } to change to, or { level: -1 } when a softer picture is not enough, or { level: 1 } to take that back
   step(ms, scale, limit = 0, work = 0, canDrop = true) {
     if (ms > 120) return null; const dt = ms / 1000; this.t += dt; if ((this.hold -= dt) > 0) { this.ms = []; return null; } push(this.ms, ms, 40); if (this.ms.length < 20) return null;
-    const now = near(this.ms), base = Math.max(1000 / 60, limit); if (this.cap && now < this.cap * .92) this.cap = 0; const goal = Math.max(base, this.cap), late = now > goal * 1.15;
+    const now = near(this.ms), base = Math.max(1000 / 60, limit); if (this.cap && now < this.cap * .92) this.cap = 0; const goal = Math.max(base, this.cap), late = now > goal * (work ? 1.04 : 1.15); // where the graphics time is known, a few late frames are enough to act on
     if (this.from && !late) this.from = null; // it helped
     if (!late) {
       this.over = 0; if (scale >= 1) { this.wait = 20; return null; } if (this.t < this.rest) return null;

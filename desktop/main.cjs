@@ -1,6 +1,6 @@
 // A window around the built web game. Everything is inside the file, so it runs with no internet.
 const { app, BrowserWindow, protocol, session, screen, powerMonitor } = require('electron');
-const { watch, restart } = require('./update.cjs'), { dress } = require('./art.cjs');
+const { watch, restart } = require('./update.cjs'), { dress } = require('./art.cjs'), deck = require('./screen.cjs');
 const path = require('node:path'), fs = require('node:fs/promises');
 const ROOT = path.join(__dirname, 'game'), START = `app://thousand-dawns/?v=${app.getVersion()}${process.env.DAWNS_DEBUG ? '&debug=live' : ''}`;
 const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ogg': 'audio/ogg', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
@@ -28,6 +28,8 @@ app.whenReady().then(() => {
   win.webContents.on('render-process-gone', () => win.reload());
   const tell = (n) => win && !win.isDestroyed() && win.webContents.executeJavaScript(`dispatchEvent(new Event('${n}'))`).catch(() => {});
   powerMonitor.on('suspend', () => tell('slept')); powerMonitor.on('resume', () => tell('woke'));   // sound is built again after sleep
+  let scr = null; const show = () => scr && win && !win.isDestroyed() && win.webContents.executeJavaScript(`window.deckScreen = ${JSON.stringify(scr)}; dispatchEvent(new Event('deckscreen'))`).catch(() => {});
+  win.webContents.on('did-finish-load', show); deck.watch((v) => { scr = v; show(); }, process.env.DAWNS_X ? { path: process.env.DAWNS_X } : {});   // how fast the screen really runs
   win.loadURL(START); win.focus();
   dress({ pictures: path.join(__dirname, 'art'), word: 'thousanddawns', data: app.getPath('userData') });   // its own pictures in the Steam library
   watch((d) => win && !win.isDestroyed() && win.webContents.executeJavaScript(`dispatchEvent(new CustomEvent('update', { detail: ${JSON.stringify(d)} }))`).catch(() => {}));
