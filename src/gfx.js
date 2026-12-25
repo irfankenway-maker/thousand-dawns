@@ -1,6 +1,6 @@
 // Renderer, shared light and air for every material, and the film look put on top.
 import * as THREE from 'three';
-import { fbm, noise, clamp, damp } from './util.js';
+import { fbm, noise, clamp } from './util.js'; import { Judge } from './pace.js';
 
 // ---- values every shader shares
 const noiseTex = (() => { const N = 256, d = new Uint8Array(N * N * 4); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (y * N + x) * 4; d[i] = fbm(x / 32, y / 32, 5, 8) * 255; d[i + 1] = fbm(x / 16 + 40, y / 16 + 9, 4, 16) * 255; d[i + 2] = noise(x / 2, y / 2, 128) * 255; d[i + 3] = fbm(x / 64 + 3, y / 64 + 5, 3, 4) * 255; } const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; })();
@@ -54,7 +54,7 @@ export const LEVELS = [{ px: 1, msaa: 0, shadow: 1024, grass: .35, name: 'Light'
 export class Film {
   constructor(canvas) {
     const r = (this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false })); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = false; r.toneMapping = THREE.NoToneMapping; r.setPixelRatio(1);
-    this.level = 1; this.scale = 1; this.auto = true; this.ms = 14; this.hold = 0; this.quad = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3))); this.quad.frustumCulled = false; this.cam = new THREE.OrthographicCamera();
+    this.level = 1; this.scale = 1; this.auto = true; this.quad = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3))); this.quad.frustumCulled = false; this.cam = new THREE.OrthographicCamera();
     this.down = pass('uniform sampler2D t; uniform vec2 px; uniform float cut; void main() { vec3 c = vec3(0.); for (int i = 0; i < 4; i++) { vec2 o = vec2(i < 2 ? -1. : 1., (i == 0 || i == 2) ? -1. : 1.); c += min(texture2D(t, vUv + o * px).rgb, 12.); } c *= .25; float l = max(c.r, max(c.g, c.b)); c *= cut > 0. ? smoothstep(cut, cut * 2.2, l) : 1.; gl_FragColor = vec4(c, 1.); }', { t: T(), px: V2(), cut: F(0) });
     this.up = pass('uniform sampler2D t, u; uniform vec2 px; uniform float k; void main() { vec3 c = texture2D(t, vUv).rgb * 4.; for (int i = 0; i < 4; i++) { vec2 o = vec2(i < 2 ? -1. : 1., (i == 0 || i == 2) ? -1. : 1.); c += texture2D(t, vUv + o * px).rgb * 2.; c += texture2D(t, vUv + vec2(o.x * (i < 2 ? 1. : 0.) * 1.8 + (i == 3 ? 1.8 : 0.), (i > 0 ? o.y : 0.) * 1.4) * px).rgb; } gl_FragColor = vec4(texture2D(u, vUv).rgb + c / 16. * k, 1.); }', { t: T(), u: T(), px: V2(), k: F(1) });
     this.rays = pass('uniform sampler2D t; uniform vec2 sun; uniform float pw; void main() { vec2 d = (sun - vUv) / 18.; vec2 p = vUv + d * fract(sin(dot(gl_FragCoord.xy, vec2(12.99, 78.2))) * 43758.5); vec3 c = vec3(0.); float w = 1.; for (int i = 0; i < 16; i++) { c += min(texture2D(t, p).rgb, 1.6) * w; w *= .93; p += d; } gl_FragColor = vec4(c / 11. * pw, 1.); }', { t: T(), sun: V2(), pw: F(0) });
@@ -69,7 +69,7 @@ void main() { vec2 q = vUv - .5; vec2 uv = vUv; vec3 c = texture2D(t, uv).rgb;
     this.sunP = new THREE.Vector3(); this.resize();
   }
   get grade() { return this.mix.uniforms; }
-  setLevel(l) { this.level = l; this.scale = 1; this.resize(); }
+  setLevel(l) { if (l !== this.level && !this.trial) { this.scale = 1; this.judge.reset(); this.work = 0; } this.trial = false; this.level = l; this.resize(); }
   resize() {
     const L = LEVELS[this.level], W = innerWidth, H = innerHeight, dpr = Math.min(window.devicePixelRatio || 1, L.px * (W < 1000 ? 1.25 : 1)), k = dpr * this.scale, w = Math.max(2, Math.round(W * k)), h = Math.max(2, Math.round(H * k)); if (w === this.w && h === this.h && this.msaa === L.msaa) return; this.w = w; this.h = h; this.msaa = L.msaa;
     this.r.setSize(w, h, false); this.main?.dispose(); this.pyr?.forEach((p) => p.dispose()); this.pyrU?.forEach((p) => p.dispose()); this.ray?.dispose(); const o = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }; const R = (n) => new THREE.WebGLRenderTarget(Math.max(2, w >> n), Math.max(2, h >> n), o);
@@ -77,12 +77,15 @@ void main() { vec2 q = vUv - .5; vec2 uv = vUv; vec3 c = texture2D(t, uv).rgb;
   }
   draw(mat, to) { this.quad.material = mat; this.r.setRenderTarget(to); this.r.render(this.quad, this.cam); }
   render(scene, camera, time) {
-    const r = this.r; r.info.reset(); r.setRenderTarget(this.main); r.clear(); r.render(scene, camera); this.calls = r.info.render.calls; this.tris = r.info.render.triangles; r.autoClear = false; r.shadowMap.autoUpdate = false;
+    const r = this.r, done = this.timing ? this.timed() : null; r.info.reset(); r.setRenderTarget(this.main); r.clear(); r.render(scene, camera); this.calls = r.info.render.calls; this.tris = r.info.render.triangles; r.autoClear = false; r.shadowMap.autoUpdate = false;
     const d = this.down.uniforms; let src = this.main; this.pyr.forEach((p, i) => { d.t.value = src.texture; d.px.value.set(1 / src.width, 1 / src.height); d.cut.value = i ? 0 : .95; this.draw(this.down, p); src = p; });
     const s = this.sunP.copy(U.uSun.value).multiplyScalar(500).add(camera.position).project(camera), on = s.z < 1 ? clamp(1.5 - Math.max(Math.abs(s.x), Math.abs(s.y))) : 0, y = this.rays.uniforms; y.pw.value = on * (this.rayPower ?? .5); y.t.value = this.pyr[1].texture; y.sun.value.set(s.x * .5 + .5, s.y * .5 + .5); this.draw(this.rays, this.ray);
     const q = this.up.uniforms; let lo = this.pyr[3]; for (let i = 2; i >= 0; i--) { q.t.value = lo.texture; q.u.value = this.pyr[i].texture; q.px.value.set(1 / lo.width, 1 / lo.height); this.draw(this.up, this.pyrU[i]); lo = this.pyrU[i]; }
-    const m = this.mix.uniforms; m.t.value = this.main.texture; m.b.value = this.pyrU[0].texture; m.g.value = this.ray.texture; m.time.value = time % 10; m.px.value.set(1 / this.pyrU[0].width, 1 / this.pyrU[0].height); this.draw(this.mix, null); r.autoClear = true; r.shadowMap.autoUpdate = true;
+    const m = this.mix.uniforms; m.t.value = this.main.texture; m.b.value = this.pyrU[0].texture; m.g.value = this.ray.texture; m.time.value = time % 10; m.px.value.set(1 / this.pyrU[0].width, 1 / this.pyrU[0].height); this.draw(this.mix, null); done?.(); r.autoClear = true; r.shadowMap.autoUpdate = true;
   }
   // Keeps it smooth: when frames run late the picture gets a little softer, never slower.
-  goal = 1000 / 60; pace(ms) { if (!this.auto || ms > 120) return; this.ms = damp(this.ms, ms, 1.2, ms / 1000); this.hold -= ms / 1000; if (this.hold > 0) return; const want = this.ms > this.goal * 1.17 ? -.1 : this.ms < this.goal * 1.045 && this.scale < 1 ? .05 : 0; if (!want || (want > 0 && this.capped > performance.now())) return; const n = clamp(this.scale + want, .55, 1); if (n === this.scale) return; if (want < 0) this.capped = performance.now() + 20000; this.scale = n; this.hold = 1.5; this.resize(); }
+  // How to tell a slow machine from a frame limiter: see Judge in pace.js. Returns -1 or 1 when the quality level should change.
+  judge = new Judge(); pace(ms, limit, canDrop) { if (!this.auto) return 0; const a = this.judge.step(ms, this.scale, limit, this.work, canDrop); if (!a) return 0; if (a.scale || a.level) { this.scale = a.scale ?? this.scale; this.trial = !!a.level && !!(this.judge.from || a.level > 0); if (!a.level) this.resize(); } return a.level ?? 0; }
+  // graphics time in ms, measured on one frame in eight. Only asked for in the desktop app, where the answer can be trusted.
+  work = 0; timed() { const gl = this.r.getContext(), x = (this.tq ??= gl.getExtension('EXT_disjoint_timer_query_webgl2') ?? 0); if (!x) return null; if (this.q) { if (!gl.getQueryParameter(this.q, gl.QUERY_RESULT_AVAILABLE)) { if (performance.now() - this.qt > 2000) { gl.deleteQuery(this.q); this.q = null; this.work = 0; } return null; } const ms = gl.getQueryParameter(this.q, gl.QUERY_RESULT) / 1e6; if (!gl.getParameter(x.GPU_DISJOINT_EXT) && ms > .2 && ms < 500) this.work = this.work ? this.work * .7 + ms * .3 : ms; gl.deleteQuery(this.q); this.q = null; } if ((this.tn = (this.tn ?? 0) + 1) % 8) return null; this.q = gl.createQuery(); this.qt = performance.now(); gl.beginQuery(x.TIME_ELAPSED_EXT, this.q); return () => gl.endQuery(x.TIME_ELAPSED_EXT); }
 }

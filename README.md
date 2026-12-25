@@ -6,6 +6,7 @@ Play: https://thousand-dawns-self.vercel.app
 
 - `npm run dev` to work on it, `npm run build` to build.
 - `node scripts/input.test.mjs [pad|touch]` plays the page with a pretend controller and pretend thumbs (needs `npm run dev -- --port 5210`; or set `URL`).
+- `node scripts/pace.test.mjs` plays the frame clock (`src/pace.js`) against pretend 60, 90, 120 and 144 Hz screens with every frame limit, the game's own and the Deck's, and checks that motion is even and the picture stays sharp.
 - `node scripts/shot.mjs <out> <steps>` runs steps in the page and takes pictures; `scripts/auto.js` lets a computer player finish whole runs and `scripts/career.js` lets it live through many, wearing what it finds and spending what it earns, at any storm. `scripts/art.mjs` renders the icons and Steam pictures. `lab.html` shows places and figures, `arena.html` a single fight.
 - `python3 tools/fonts.py` cuts the typefaces down to the characters in use (English only: the game shows no Japanese writing, signs are drawn in `src/icons.js`). `tools/song.py` arranged the soundtrack.
 
